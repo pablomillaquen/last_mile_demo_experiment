@@ -2,9 +2,11 @@
 
 import { MapContainer, TileLayer, Marker, Popup, Tooltip, Polyline } from 'react-leaflet';
 import L from 'leaflet';
-import { Package, RouteLeg } from '@/lib/api';
+import { Package, RouteLeg, RouteSequenceData, DeliveriesMap } from '@/lib/api';
 import { settingsApi, Settings } from '@/lib/api';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, Fragment } from 'react';
+import DirectionArrows from '@/components/DirectionArrows';
+import { createNumberedIcon, createColoredIcon, createLastDeliveryIcon, warehouseIcon } from '@/lib/mapMarkers';
 import 'leaflet/dist/leaflet.css';
 
 interface PolylineData {
@@ -26,6 +28,9 @@ interface MapViewProps {
   routeNameById?: Record<number, string>;
   visibleRoutes?: Set<number>;
   isolatedRoute?: number | null;
+  routeSequenceByRoute?: Record<number, RouteSequenceData>;
+  deliveries?: DeliveriesMap;
+  selectedRoute?: number | null;
 }
 
 // Fix default marker icons
@@ -40,31 +45,13 @@ const DefaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = DefaultIcon;
 
-const warehouseIcon = L.divIcon({
-  className: 'warehouse-marker',
-  html: `<div style="background:#2563eb;width:24px;height:24px;border-radius:4px;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;color:white;font-size:14px;font-weight:bold;">B</div>`,
-  iconSize: [24, 24],
-  iconAnchor: [12, 12],
-  popupAnchor: [0, -14],
-});
-
-function createColoredIcon(color: string, sequence?: number) {
-  const label = sequence !== undefined ? `<span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;font-size:10px;font-weight:bold;text-shadow:0 0 2px rgba(0,0,0,0.8);">${sequence}</span>` : '';
-  return L.divIcon({
-    className: 'custom-marker',
-    html: `<div style="background:${color};width:20px;height:20px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.3);position:relative;">${label}</div>`,
-    iconSize: [20, 20],
-    iconAnchor: [10, 10],
-    popupAnchor: [0, -12],
-  });
-}
-
 const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
 export default function MapView({
   packages, getRouteColor, getSequence, polylines,
   routeLegs, mode = 'geodesic', routeColorById, routeNameById,
   visibleRoutes, isolatedRoute,
+  routeSequenceByRoute,
 }: MapViewProps) {
   const center: [number, number] = [-33.045, -71.55];
   const defaultColor = '#3b82f6';
@@ -119,6 +106,21 @@ export default function MapView({
       }));
   }, [activePolylines, visibleRoutes, isolatedRoute, mode]);
 
+  const getRouteOpacity = (routeId: number): number => {
+    if (!visibleRoutes || !visibleRoutes.has(routeId)) return 0;
+    if (isolatedRoute != null) {
+      return routeId === isolatedRoute ? 1.0 : 0.2;
+    }
+    return 1.0;
+  };
+
+  const visibleRouteSequences = useMemo(() => {
+    if (!routeSequenceByRoute) return [];
+    return Object.values(routeSequenceByRoute).filter(seq =>
+      !visibleRoutes || visibleRoutes.has(seq.routeId)
+    );
+  }, [routeSequenceByRoute, visibleRoutes]);
+
   return (
     <MapContainer center={center} zoom={12} className="w-full h-[600px] rounded border" scrollWheelZoom={true}>
       <TileLayer
@@ -126,13 +128,24 @@ export default function MapView({
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       {displayPolylines.filter(pl => pl.positions.length > 1).map((pl, i) => (
-        <Polyline
-          key={i}
-          positions={pl.positions}
-          pathOptions={{ color: pl.color, weight: mode === 'vial' ? 2.5 : 3, opacity: pl.opacity }}
-        >
-          <Tooltip sticky direction="top">{pl.name}</Tooltip>
-        </Polyline>
+        <Fragment key={`pl-${pl.routeId}`}>
+          <Polyline
+            key={`pl-${i}`}
+            positions={pl.positions}
+            pathOptions={{ color: pl.color, weight: mode === 'vial' ? 2.5 : 3, opacity: pl.opacity }}
+          >
+            <Tooltip sticky direction="top">{pl.name}</Tooltip>
+          </Polyline>
+          <DirectionArrows
+            key={`arrows-${i}`}
+            positions={pl.positions}
+            color={pl.color}
+            visible={true}
+            opacity={isolatedRoute != null
+              ? (pl.routeId === isolatedRoute ? 1.0 : 0.2)
+              : (mode === 'vial' ? 0.85 : 0.7)}
+          />
+        </Fragment>
       ))}
       {warehousePos && (
         <Marker position={warehousePos} icon={warehouseIcon}>
@@ -148,6 +161,73 @@ export default function MapView({
           </Popup>
         </Marker>
       )}
+      {visibleRouteSequences.map(seq => {
+        const routeOpacity = getRouteOpacity(seq.routeId);
+        const lastStop = seq.lastDeliveryId ? seq.deliveryStops.find(s => s.deliveryId === seq.lastDeliveryId) : undefined;
+        return (
+          <Fragment key={`seq-${seq.routeId}`}>
+            {seq.deliveryStops.map(stop => {
+              const icon = createNumberedIcon(seq.color, stop.sequenceOrder);
+              const delivery = stop.delivery;
+              return (
+                <Marker
+                  key={`stop-${seq.routeId}-${stop.deliveryId ?? 'last'}`}
+                  position={stop.position}
+                  icon={icon}
+                  opacity={routeOpacity}
+                  eventHandlers={{
+                    add: (e) => {
+                      const markerEl = e.target.getElement();
+                      if (markerEl) {
+                        markerEl.style.filter = `brightness(${routeOpacity < 0.3 ? 0.5 : 1})`;
+                      }
+                    },
+                  }}
+                >
+                  <Popup>
+                    <div className="text-sm min-w-[200px]">
+                      <div className="flex items-center justify-between mb-1">
+                        <strong className="text-xs text-gray-500 uppercase">Entrega {stop.sequenceOrder} de {seq.deliveryStops.length}</strong>
+                        <span className="text-xs font-mono bg-gray-100 px-1.5 py-0.5 rounded">{mode === 'vial' ? 'Vial' : 'Geodésico'}</span>
+                      </div>
+                      {delivery ? (
+                        <>
+                          <div className="font-medium mb-1">{delivery.recipient_name}</div>
+                          <div className="text-xs text-gray-600 mb-1">{delivery.delivery_address}</div>
+                          <div className="text-xs text-gray-500">{delivery.tracking_number}</div>
+                          <div className="text-xs text-gray-500 mt-1">{delivery.district}, {delivery.city}</div>
+                          <div className="text-xs text-gray-500 mt-1">
+                            Distancia acumulada: {stop.distanceFromStart.toFixed(2)} km
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-xs text-gray-500">Entrega #{stop.deliveryId ?? '?'}</div>
+                          <div className="text-xs text-gray-500 mt-1">
+                            Distancia acumulada: {stop.distanceFromStart.toFixed(2)} km
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </Popup>
+                </Marker>
+              );
+            })}
+            {lastStop && (
+              <Marker
+                key={`last-${seq.routeId}`}
+                position={lastStop.position}
+                icon={createLastDeliveryIcon(seq.color)}
+                opacity={routeOpacity}
+              >
+                <Tooltip permanent direction="top" offset={[0, -14]}>
+                  Última entrega
+                </Tooltip>
+              </Marker>
+            )}
+          </Fragment>
+        );
+      })}
       {packages.map((pkg) => {
         const color = getRouteColor?.(pkg) || defaultColor;
         const seq = getSequence?.(pkg);

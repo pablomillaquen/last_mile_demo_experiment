@@ -186,6 +186,45 @@ export interface RouteLeg {
   mode: 'geodesic' | 'vial';
 }
 
+export interface DeliveryDetails {
+  id: number;
+  tracking_number: string;
+  recipient_name: string;
+  delivery_address: string;
+  district: string | null;
+  city: string | null;
+}
+
+export type DeliveriesMap = Record<number, DeliveryDetails>;
+
+export interface RouteStop {
+  sequenceOrder: number;
+  deliveryId: number | null;
+  position: [number, number];
+  distanceFromStart: number;
+  distanceToNext: number;
+  durationToNext: number | null;
+  delivery: DeliveryDetails | null;
+}
+
+export type RouteMode = 'geodesic' | 'vial';
+
+export interface RouteSequenceData {
+  routeId: number;
+  routeName: string;
+  color: string;
+  mode: RouteMode;
+  stops: RouteStop[];
+  deliveryStops: RouteStop[];
+  startPoint: [number, number];
+  endPoint: [number, number];
+  totalDistance: number;
+  totalDuration: number;
+  lastDeliveryId: number | null;
+}
+
+export type RouteSequenceMap = Record<number, RouteSequenceData>;
+
 export interface Evaluation {
   id: number;
   executed_at: string;
@@ -198,6 +237,8 @@ export interface Evaluation {
   anomalies?: Anomaly[];
   ranking?: RankingItem[];
   route_legs?: RouteLeg[];
+  deliveries?: DeliveriesMap;
+  mode?: RouteMode;
   files?: EvaluationFiles;
   experiment?: {
     id: number;

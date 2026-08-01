@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Package;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +26,8 @@ class EvaluationResource extends JsonResource
             $data['route_legs']    = $detailed['route_legs'] ?? [];
             $raw = $detailed['files'] ?? null;
             $data['files'] = is_array($raw) && !empty($raw) ? $raw : null;
+
+            $data['deliveries'] = self::resolveDeliveries($detailed['route_legs'] ?? []);
         }
 
         if ($this->output_path !== null) {
@@ -36,5 +39,30 @@ class EvaluationResource extends JsonResource
         }
 
         return $data;
+    }
+
+    public static function resolveDeliveries(array $routeLegs): array
+    {
+        $deliveryIds = collect($routeLegs)
+            ->flatMap(fn($leg) => array_filter([$leg['from_delivery_id'] ?? null, $leg['to_delivery_id'] ?? null]))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($deliveryIds->isEmpty()) {
+            return [];
+        }
+
+        return Package::whereIn('id', $deliveryIds)
+            ->get()
+            ->mapWithKeys(fn($pkg) => [$pkg->id => [
+                'id' => $pkg->id,
+                'tracking_number' => $pkg->tracking_number,
+                'recipient_name' => $pkg->recipient_name,
+                'delivery_address' => $pkg->delivery_address,
+                'district' => $pkg->district,
+                'city' => $pkg->city,
+            ]])
+            ->toArray();
     }
 }

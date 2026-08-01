@@ -3,7 +3,8 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
-import { evaluationsApi, Evaluation, RouteMetric, Anomaly, RouteLeg } from '@/lib/api';
+import { evaluationsApi, Evaluation, RouteMetric, Anomaly, RouteLeg, RouteSequenceData, RouteSequenceMap, DeliveriesMap } from '@/lib/api';
+import { buildRouteSequence } from '@/lib/mapMarkers';
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });
@@ -11,6 +12,7 @@ const RouteModeToggle = dynamic(() => import('@/components/RouteModeToggle'), { 
 const SplitMapView = dynamic(() => import('@/components/SplitMapView'), { ssr: false });
 const ViewModeToggle = dynamic(() => import('@/components/ViewModeToggle'), { ssr: false });
 const RoutePanel = dynamic(() => import('@/components/RoutePanel'), { ssr: false });
+const RouteSequencePanel = dynamic(() => import('@/components/RouteSequencePanel'), { ssr: false });
 
 const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
@@ -184,12 +186,12 @@ function MapsSection({ evaluation }: { evaluation: Evaluation }) {
   const files = evaluation.files;
   if (!files?.maps) return null;
 
-  const img = (filename: string | null, label: string) => {
+  const img = (filename: string | null, label: string, key?: string) => {
     if (!filename) return null;
     const basename = filename.split('/').pop();
     if (!basename) return null;
     return (
-      <div className="bg-white rounded border shadow-sm overflow-hidden">
+      <div key={key} className="bg-white rounded border shadow-sm overflow-hidden">
         <div className="px-4 py-2 border-b bg-gray-50 text-sm font-medium text-gray-700">{label}</div>
         <img
           src={evaluationsApi.fileUrl(evaluation.id, basename)}
@@ -212,7 +214,7 @@ function MapsSection({ evaluation }: { evaluation: Evaluation }) {
         <div>
           <h3 className="text-sm font-semibold text-gray-700 mb-2">Mapas por Ruta</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {files.maps.routes.map((path, i) => img(path, `Ruta ${i + 1}`)).filter(Boolean)}
+            {files.maps.routes.map((path, i) => img(path, `Ruta ${i + 1}`, path)).filter(Boolean)}
           </div>
         </div>
       )}
@@ -269,9 +271,11 @@ export default function EvaluationDetailPage() {
   const [viewMode, setViewMode] = useState<'simple' | 'split'>('simple');
   const [visibleRoutes, setVisibleRoutes] = useState<Set<number>>(new Set());
   const [isolatedRoute, setIsolatedRoute] = useState<number | null>(null);
+  const [selectedRoute, setSelectedRoute] = useState<number | null>(null);
 
   const routeLegs = evaluation?.route_legs;
   const routeMetrics = evaluation?.route_metrics;
+  const deliveries = evaluation?.deliveries;
 
   const routeColorById = useMemo(() => {
     const map: Record<number, string> = {};
@@ -288,6 +292,15 @@ export default function EvaluationDetailPage() {
     });
     return map;
   }, [routeMetrics]);
+
+  const { routeSequenceByRoute } = useMemo(() =>
+    buildRouteSequence(routeLegs, routeColorById, routeNameById, deliveries),
+    [routeLegs, routeColorById, routeNameById, deliveries]
+  );
+
+  useEffect(() => {
+    setSelectedRoute(isolatedRoute);
+  }, [isolatedRoute]);
 
   const geodesicPolylines: PolylineData[] = useMemo(() => {
     if (!routeLegs || routeLegs.length === 0) return [];
@@ -429,17 +442,26 @@ export default function EvaluationDetailPage() {
           </div>
         </div>
         <div className="flex gap-3">
-          <div className="w-56 shrink-0">
-            <RoutePanel
-              routes={routes}
-              routeColorById={routeColorById}
-              visibleRoutes={visibleRoutes}
-              isolatedRoute={isolatedRoute}
-              onToggleRoute={handleToggleRoute}
-              onIsolateRoute={handleIsolateRoute}
-              onSelectAll={handleSelectAll}
-              onDeselectAll={handleDeselectAll}
-            />
+          <div className="w-60 shrink-0">
+            <div className="space-y-3">
+              <RoutePanel
+                routes={routes}
+                routeColorById={routeColorById}
+                visibleRoutes={visibleRoutes}
+                isolatedRoute={isolatedRoute}
+                onToggleRoute={handleToggleRoute}
+                onIsolateRoute={handleIsolateRoute}
+                onSelectAll={handleSelectAll}
+                onDeselectAll={handleDeselectAll}
+              />
+              <RouteSequencePanel
+                selectedRoute={selectedRoute}
+                routeSequenceByRoute={routeSequenceByRoute}
+                isolatedRoute={isolatedRoute}
+                onIsolateRoute={handleIsolateRoute}
+                routeColorById={routeColorById}
+              />
+            </div>
           </div>
           <div className="flex-1 min-w-0">
             {viewMode === 'split' ? (
@@ -450,6 +472,9 @@ export default function EvaluationDetailPage() {
                 routeNameById={routeNameById}
                 visibleRoutes={visibleRoutes}
                 isolatedRoute={isolatedRoute}
+                routeSequenceByRoute={routeSequenceByRoute}
+                deliveries={deliveries}
+                selectedRoute={selectedRoute}
               />
             ) : (
               <>
@@ -463,6 +488,9 @@ export default function EvaluationDetailPage() {
                     routeNameById={routeNameById}
                     visibleRoutes={visibleRoutes}
                     isolatedRoute={isolatedRoute}
+                    routeSequenceByRoute={routeSequenceByRoute}
+                    deliveries={deliveries}
+                    selectedRoute={selectedRoute}
                   />
                 </div>
                 {!vialAvailable && mode === 'vial' && (

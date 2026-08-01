@@ -105,6 +105,7 @@ class EvaluationController extends Controller
                 'ranking' => $result['ranking'],
                 'route_legs' => $result['route_legs'],
                 'files' => $files,
+                'deliveries' => EvaluationResource::resolveDeliveries($result['route_legs'] ?? []),
             ]
         );
 
