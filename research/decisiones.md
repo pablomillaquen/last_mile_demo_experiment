@@ -338,3 +338,46 @@ Formato basado en ADR (Architecture Decision Records).
 - No se aceptarán implementaciones de "sentido común" sin respaldo experimental.
 
 **Fecha**: 2026-06-23
+
+---
+
+## D019 — Evolución productiva de la visualización: de investigación a implementación pragmática
+
+**Decisión**: SPEC-009 resuelve PI-018 mediante implementación directa de marcadores numerados,
+flechas direccionales e iconos de inicio/fin, como una **mejora de producto**, no como un
+experimento comparativo de intervenciones competidoras.
+
+**Contexto**: D018 estableció que las mejoras de visualización debían formularse como
+intervenciones experimentales competidoras. Sin embargo, SPEC-008 identificó y validó el
+problema (H017: "La ausencia de indicadores de dirección limita la interpretación
+operacional") mediante observación directa de uso real. El observador reportó
+explícitamente: *"No logro determinar qué dirección tomó la ruta"* y sugirió marcadores
+numerados y flechas como soluciones.
+
+**Razón**:
+1. **El problema ya está identificado y validado** (H017). No se trata de una hipótesis
+   a investigar, sino de un gap de implementación.
+2. **Las soluciones propuestas son patrones cartográficos universales**. Marcadores
+   numerados y flechas direccionales son convenciones en Google Maps, Apple Maps, Waze,
+   y sistemas GPS industriales. No plantean incertidumbre técnica sobre si "funcionan".
+3. **Las soluciones son complementarias, no competitivas**. Los marcadores numerados,
+   flechas e iconos trabajan juntos. Un experimento comparativo entre variantes no tendría
+   sentido — se pueden combinar.
+4. **La fase experimental de SPEC-008 alcanzó su propósito metodológico**. D015 y D016
+   documentaron límites de la evaluación exploratoria. Convertir cada mejora visual en un
+   experimento frenaría la productividad.
+5. **El valor para el portafolio**: una interfaz que combina algoritmo + experiencia de
+   usuario es más impactante que una tabla de métricas aislada.
+
+**Impacto**:
+- D018 sigue vigente **para futuras mejoras que planteen incertidumbre real sobre el enfoque**
+  (ej: animación secuencial vs narrativa textual). Las decisiones se toman caso por caso.
+- SPEC-009 no ejecuta un protocolo experimental (no M4, no hipótesis H0/H1). La validación
+  es funcional y de usabilidad (CA1–CA12 en quickstart.md).
+- Las publicaciones derivadas (documento-tecnico-v3, PUB-003) presentan estas
+  visualizaciones como **mejora aplicada**, no como intervención experimental validada
+  estadísticamente.
+- PI-018 pasa a estado: **Respondida parcialmente** (implementacionalmente, no
+  experimentalmente).
+
+**Fecha**: 2026-07-31

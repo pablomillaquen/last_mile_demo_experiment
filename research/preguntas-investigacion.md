@@ -221,18 +221,18 @@ Cada pregunta tiene:
 
 **Contexto**: H017 identificó que la principal limitación del instrumento visual actual no está en la comparación geodésico/vial ni en los controles de filtrado, sino en la ausencia de indicadores de dirección de recorrido. El observador reportó: "No logro determinar qué dirección tomó la ruta" y sugirió puntos numerados, flechas de dirección y secuencia textual de navegación como posibles soluciones.
 
-**Naturaleza**: Pregunta comparativa — no presupone una solución única. Las intervenciones deben formularse como variantes experimentales competidoras (D018).
+**Naturaleza**: Tras SPEC-008, se reframea como una decisión de evolución de producto (no investigación abierta). D019 documenta la desviación: las soluciones propuestas (marcadores numerados, flechas direccionales, iconos inicio/fin) son patrones cartográficos universales, no hipótesis a validar experimentalmente.
 
 **Posibles intervenciones a evaluar**:
-- Puntos numerados por orden de entrega
-- Flechas direccionales sobre polilíneas
-- Gradiente temporal de color (inicio→fin)
-- Animación secuencial del recorrido
-- Narrativa textual automática (ej: "Comenzó en X, giró a la derecha en Y, llegó a punto Z")
-- Combinaciones híbridas de las anteriores
+- ✅ **Marcadores numerados por orden de entrega** — implementado en SPEC-009 (RF1)
+- ✅ **Flechas direccionales sobre polilíneas** — implementado en SPEC-009 (RF2)
+- ⚠️ Gradiente temporal de color (inicio→fin) — excluido en SPEC-009 (sin carga visual adicional)
+- ❌ Animación secuencial del recorrido — excluido en SPEC-009 (Complejidad Incremental)
+- ❌ Narrativa textual automática — excluido en SPEC-009 (Complejidad Incremental)
+- ℹ️ Combinaciones híbridas — posible futura extensión post-SPEC-009
 
-**Estado**: Abierta.
+**Estado**: **Respondida parcialmente** — SPEC-009 implementa una respuesta aplicada (marcadores + flechas + iconos). La pregunta de si es la *mejor* representación posible queda abierta para futuros estudios comparativos.
 
-**Hallazgos relacionados**: H017.
+**Hallazgos relacionados**: H017, H018 (nuevo — SPEC-009).
 
-**Fase objetivo**: Futura SPEC (posterior a SPEC-008).
+**Fase objetivo**: SPEC-009 (en ejecución).

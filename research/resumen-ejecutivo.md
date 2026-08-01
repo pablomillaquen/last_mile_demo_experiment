@@ -8,24 +8,15 @@
 ## Progresión del proyecto
 
 ```
-Fase 1 (SPEC-003–005)     Fase 2 (SPEC-006–007)       Fase 3 (SPEC-008)
-    SIMULAR       →           MEDIR          →          INTERPRETAR
-    ─────────                ─────────                ──────────────
-   Motor de eval.           Red vial OSRM              Split view
-   Asignación manual        Distancias viales          RoutePanel
-   Dataset sintético        TDI (M006)                 Aislamiento
-   Detección anomalías      Validación V001–V006       Hallazgos H014–H017
-```
-
-**Próxima fase natural** (emergente desde PI-018):
-
-```
-    EXPLICAR
-    ─────────
-   Dirección de recorrido
-   Puntos numerados
-   Secuencia operacional
-   Flechas / navegación
+Fase 1 (SPEC-003–005)     Fase 2 (SPEC-006–007)       Fase 3 (SPEC-008)         Fase 4 (SPEC-009)
+    SIMULAR       →           MEDIR          →          INTERPRETAR      →        COMPRENDER
+    ─────────                ─────────                ──────────────              ─────────────
+   Motor de eval.           Red vial OSRM              Split view                  Marcadores numerados
+   Asignación manual        Distancias viales          RoutePanel                  Flechas direccionales
+   Dataset sintético        TDI (M006)                 Aislamiento                 Iconos inicio/fin
+   Detección anomalías      Validación V001–V006       Hallazgos H014–H017         Panel de secuencia
+                                                                  ↓                        Popup de entrega
+                                              H017 (direccion ambigua)                   PI-018 respuesta aplicada (D019)
 ```
 
 ---
@@ -71,18 +62,22 @@ Fase 1 (SPEC-003–005)     Fase 2 (SPEC-006–007)       Fase 3 (SPEC-008)
 | Estado | IDs |
 |--------|-----|
 | **Respondidas** | PI-002, PI-003, PI-004 |
-| **Respondidas parcialmente** | PI-001, PI-005, PI-006, PI-007, PI-008, PI-009, PI-010, PI-011, PI-012, PI-016, PI-017 |
-| **Abiertas / investigación futura** | PI-013, PI-014, PI-015, PI-018 |
+| **Respondidas parcialmente** | PI-001, PI-005, PI-006, PI-007, PI-008, PI-009, PI-010, PI-011, PI-012, PI-016, PI-017, PI-018 |
+| **Abiertas / investigación futura** | PI-013, PI-014, PI-015 |
 
 ### Pregunta emergente principal
 
-> **PI-018**: ¿Qué mecanismos visuales permiten comunicar la secuencia operacional y dirección de una ruta logística sin incrementar la carga cognitiva del analista?
+> **PI-018**: ¿Qué representación visual comunica eficazmente la secuencia operacional y dirección de una ruta logística, manteniendo carga cognitiva aceptable?
 
-Esta pregunta es la candidata natural para la siguiente SPEC, ya que emerge de una limitación observada durante uso real del sistema (H017), no de una especulación teórica.
+PI-018 emergió de H017 (ausencia de indicadores de dirección). Tras SPEC-008, se reframea como
+una decisión de evolución de producto: marcadores numerados, flechas direccionales e iconos de
+inicio/fin son patrones cartográficos universales. **D019** documenta la desviación del enfoque
+experimental (D018) hacia implementación directa. **SPEC-009** (en ejecución) implementa la
+respuesta aplicada.
 
 ---
 
-## Decisiones arquitectónicas (D001–D017)
+## Decisiones arquitectónicas (D001–D019)
 
 | Grupo | IDs |
 |-------|-----|
@@ -91,6 +86,7 @@ Esta pregunta es la candidata natural para la siguiente SPEC, ya que emerge de u
 | Infraestructura vial | D006–D009 |
 | Diseño experimental SPEC-008 | D015–D016 |
 | Gestión documental | D017 |
+| Evolución productiva de visualización | D019 |
 
 ### Decisiones destacadas
 
@@ -100,6 +96,7 @@ Esta pregunta es la candidata natural para la siguiente SPEC, ya que emerge de u
 - **D014**: PUB-001 como estándar editorial
 - **D016**: M4 como exploratorio (no cuantitativo) — ver D016 para limitaciones
 - **D017**: Inmutabilidad de documentos técnicos publicados
+- **D019**: SPEC-009 como evolución productiva (no experimental) — respuesta aplicada a PI-018
 
 ---
 
@@ -139,15 +136,17 @@ Todos los hallazgos H001–H006 del baseline (modo geodésico) fueron re-evaluad
 |-----------|--------|-----------|
 | `documento-tecnico-v1.md` | Publicado | H001–H006 (SPEC-003–005) |
 | `documento-tecnico-v2.md` | Publicado | H001–H012 + V001–V006 (SPEC-006–007) |
-| `documento-tecnico-v3.md` | Esbozo | H014–H017 (SPEC-008) — sección 8, sobre v2 |
+| `documento-tecnico-v3.md` | Esbozo | H014–H017 (SPEC-008) + H018 (SPEC-009) |
 | SPEC-008 assets/ | Completado | 5 capturas, mediciones M4 exploratorias |
-| Evidence matrix | Actualizada | Trazabilidad completa H001–H017, PI-001–PI-018, D001–D017 |
+| SPEC-009 assets/ | En progreso | (pendiente generación durante implementación) |
+| Evidence matrix | Actualizada | Trazabilidad completa H001–H017, PI-001–PI-018, D001–D019 |
 
 ---
 
 ## Próximos movimientos posibles
 
-1. **Especulación — SPEC-009 basada en PI-018**: dirección de recorrido, puntos numerados, flechas, secuencia operacional
-2. **PUB-003**: Publicación derivada centrada en visual analytics (datos de SPEC-008)
-3. **documento-tecnico-v3 → Publicado**: Expandir sección 8 con narrativa completa
-4. **Revisión metodológica**: Decidir si HYP-008-01 merece un diseño experimental controlado con observadores externos
+1. **SPEC-009 — Interpretación de la secuencia operacional** (EN EJECUCIÓN): marcadores numerados, flechas direccionales, iconos inicio/fin, panel de secuencia, popup de entrega
+2. **documento-tecnico-v3 → Publicado**: Expandir sección 8 con narrativa completa (H014–H018)
+3. **PUB-003**: Publicación derivada centrada en visual analytics (datos de SPEC-008)
+4. **PUB-004** (potencial): Portfolio con interfaz de análisis operacional (SPEC-009)
+5. **Revisión metodológica**: HYP-008-01 sigue abierta para estudios controlados futuros
