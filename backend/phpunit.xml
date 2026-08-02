@@ -17,15 +17,41 @@
             <directory>app</directory>
         </include>
     </source>
+    <!--
+        force="true" es OBLIGATORIO: el contenedor Docker exporta
+        DB_CONNECTION=pgsql / DB_HOST=postgres / APP_ENV=local como variables
+        de entorno reales, y PHPUnit solo sobreescribe las ya definidas cuando
+        force="true" (ver PhpHandler::handleEnvVariables). Sin esto, RefreshDatabase
+        ejecuta migraciones sobre la base de datos principal (BUG de configuración
+        que borró benchmark_instances y el frontend).
+    -->
     <php>
-        <env name="APP_ENV" value="testing"/>
+        <env name="APP_ENV" value="testing" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
+        <env name="DB_CONNECTION" value="sqlite" force="true"/>
+        <env name="DB_DATABASE" value=":memory:" force="true"/>
+        <env name="DB_HOST" value="" force="true"/>
+        <env name="DB_PORT" value="" force="true"/>
+        <env name="DB_USERNAME" value="" force="true"/>
+        <env name="DB_PASSWORD" value="" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
+        <!--
+            server: Dotenv lee $_SERVER ANTES que $_ENV (ServerConstAdapter primero).
+            PHPUnit <env> solo toca getenv()/$_ENV, dejando $_SERVER con pgsql del
+            contenedor. handleServerVariables SIEMPRE sobreescribe $_SERVER, así que
+            estas entradas garantizan que Laravel resuelva la conexión sqlite.
+        -->
+        <server name="APP_ENV" value="testing"/>
+        <server name="DB_CONNECTION" value="sqlite"/>
+        <server name="DB_DATABASE" value=":memory:"/>
+        <server name="DB_HOST" value=""/>
+        <server name="DB_PORT" value=""/>
+        <server name="DB_USERNAME" value=""/>
+        <server name="DB_PASSWORD" value=""/>
+        <server name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

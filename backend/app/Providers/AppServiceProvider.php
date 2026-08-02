@@ -16,6 +16,20 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        $this->app->bind(\App\Experimental\Distances\DistanceProvider::class, function ($app) {
+            return new \App\Experimental\Distances\BatchRoadDistanceProvider(
+                $app->make(\App\Services\OsrmClient::class),
+            );
+        });
+
+        $this->app->bind(\App\Experimental\Runner\AssignmentRunner::class, function ($app) {
+            return new \App\Experimental\Runner\AssignmentRunner(
+                $app->make(\App\Experimental\Distances\DistanceProvider::class),
+                $app->make(\App\Experimental\Sequencer\NeutralTourSequencer::class),
+                $app->make(\App\Experimental\Evaluator\AssignmentEvaluator::class),
+            );
+        });
+
         $this->app->bind(\App\Services\MeasurementService::class, function ($app) {
             return new \App\Services\MeasurementService(
                 $app->make(\App\Services\MetricsCalculatorService::class),

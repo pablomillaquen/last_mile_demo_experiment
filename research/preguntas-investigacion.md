@@ -236,3 +236,40 @@ Cada pregunta tiene:
 **Hallazgos relacionados**: H017, H018 (nuevo — SPEC-009).
 
 **Fase objetivo**: SPEC-009 (en ejecución).
+
+---
+
+## PI-019
+
+**Pregunta**: ¿Qué estrategia de construcción de rutas iniciales produce la mejor distribución de paquetes entre vehículos —más balanceada y de menor costo operacional sobre red vial— en el dominio de Gran Valparaíso?
+
+**Contexto**: El motor no posee algoritmo de asignación: las asignaciones medidas provienen de seeders deterministas (`RouteMeasurementDemoSeeder`) y la metadata reporta `algorithm: 'unknown'`. El problema real del proyecto (asignación manual de ~500 paquetes a 4 vehículos) nunca fue atacado. SPEC-010 abre el programa experimental: compara dos familias (particionado geográfico vs construcción de rutas) bajo condiciones idénticas.
+
+**Naturaleza**: Investigación experimental formal (D018). Se prueba/refuta la hipótesis HYP-010-01 mediante benchmark multi-instancia determinista (D016, D002) sobre red vial real (H007–H012).
+
+**Posibles estrategias a evaluar**:
+- **Familia A — Particionado geográfico**: K-Means, Balanced K-Means, DBSCAN, HDBSCAN.
+- **Familia B — Construcción de rutas**: Sweep, Clarke-Wright/Savings, Nearest-greedy.
+- **Baselines (D020)**: BL-T (seeder técnico), BL-C (aleatorio control); BL-O (operador experto) como objetivo conceptual no medible aún (S4).
+
+**Estado**: Abierta — SPEC-010 (draft). Cierra en SPEC-010 con la evidencia del benchmark.
+
+**Hallazgos relacionados**: H001, H005, H006, H007–H009, H010, H012, H015; H019+ (nuevos, SPEC-010).
+
+**Fase objetivo**: SPEC-010 (en ejecución).
+
+---
+
+## PI-020
+
+**Pregunta**: ¿Qué fracción del benchmark congelado (D016) queda fuera de la cobertura vial de la extracción OSM, y cómo cuantifica la proyección vial (D023) esa pérdida de representación por instancia?
+
+**Contexto**: La medición de cobertura vial del benchmark (H018, H019) detectó 0–28% de entregas por instancia con distancia vial < geodésica, producto del snapping implícito de OSRM. D023 introduce la proyección vial previa con `/nearest` y la métrica M-12 (distancia de proyección: media, mediana, máximo, P95). PI-020 formaliza la pregunta de cuantificación: ¿la proyección preserva la estructura espacial de las instancias, o instancias con proyección extrema (p. ej. seed 101) deben marcarse para invalidación automática?
+
+**Naturaleza**: Investigación experimental complementaria — control de calidad del instrumento de medición vial (no forma parte del criterio de selección CA-12).
+
+**Estado**: Abierta — cierra en SPEC-010 con la evidencia de proyección del reporte vial.
+
+**Hallazgos relacionados**: H018, H019.
+
+**Fase objetivo**: SPEC-010 (en ejecución).

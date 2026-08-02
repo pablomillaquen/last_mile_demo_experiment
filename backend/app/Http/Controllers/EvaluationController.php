@@ -134,6 +134,32 @@ class EvaluationController extends Controller
             $detailed = json_decode(file_get_contents($jsonFile), true) ?? [];
         }
 
+        if (empty($detailed['route_legs']) && !empty($detailed['deliveries_flat'])) {
+            $warehouse = [
+                'lat' => (float) ($detailed['parameters']['warehouse_lat'] ?? -33.045),
+                'lng' => (float) ($detailed['parameters']['warehouse_lng'] ?? -71.62),
+            ];
+            $isVial = ($detailed['parameters']['distance_mode'] ?? 'geodesic') === 'vial';
+            $detailed['route_legs'] = $isVial
+                ? $this->reconstructVialRouteLegs($detailed['deliveries_flat'], $warehouse, (int) $evaluation->id)
+                : $this->reconstructRouteLegs($detailed['deliveries_flat'], $warehouse);
+        }
+
+        if (empty($detailed['files']) && !empty($detailed['map_files'])) {
+            $outputDir = 'evaluations/' . basename($evaluation->output_path);
+            $mapFiles = $detailed['map_files'];
+            $detailed['files'] = [
+                'json' => $outputDir . '/evaluation.json',
+                'csv' => $outputDir . '/evaluation.csv',
+                'deliveries_csv' => $outputDir . '/deliveries.csv',
+                'maps' => [
+                    'overview' => !empty($mapFiles['overview']) ? $outputDir . '/' . $mapFiles['overview'] : null,
+                    'routes' => array_map(fn($f) => $outputDir . '/' . $f, $mapFiles['routes'] ?? []),
+                    'anomalies' => !empty($mapFiles['anomalies']) ? $outputDir . '/' . $mapFiles['anomalies'] : null,
+                ],
+            ];
+        }
+
         $evaluation->setRelation('detailedMetrics', $detailed);
 
         $experiment = Experiment::whereJsonContains('evaluation_ids', $id)->first(['id', 'identifier', 'name']);
@@ -183,6 +209,157 @@ class EvaluationController extends Controller
         return response()->file($pdfPath, [
             'Content-Type' => 'application/pdf',
         ]);
+    }
+
+    private function reconstructRouteLegs(array $deliveriesFlat, array $warehouse): array
+    {
+        $legs = [];
+        $grouped = [];
+
+        foreach ($deliveriesFlat as $delivery) {
+            $grouped[$delivery['route_id']][] = $delivery;
+        }
+
+        foreach ($grouped as $routeId => $deliveries) {
+            if (empty($deliveries)) {
+                continue;
+            }
+
+            $prevLat = $warehouse['lat'];
+            $prevLng = $warehouse['lng'];
+            $prevDeliveryId = null;
+
+            foreach ($deliveries as $delivery) {
+                $distance = \App\Services\HaversineService::calculate(
+                    $prevLat, $prevLng, (float) $delivery['latitude'], (float) $delivery['longitude']
+                );
+
+                $legs[] = [
+                    'route_id' => (int) $routeId,
+                    'from_delivery_id' => $prevDeliveryId,
+                    'to_delivery_id' => (int) $delivery['delivery_id'],
+                    'from_lat' => $prevLat,
+                    'from_lng' => $prevLng,
+                    'to_lat' => (float) $delivery['latitude'],
+                    'to_lng' => (float) $delivery['longitude'],
+                    'distance_km' => round($distance, 4),
+                    'duration_min' => null,
+                    'geometry' => null,
+                    'mode' => 'geodesic',
+                ];
+
+                $prevLat = (float) $delivery['latitude'];
+                $prevLng = (float) $delivery['longitude'];
+                $prevDeliveryId = (int) $delivery['delivery_id'];
+            }
+
+            $returnDistance = \App\Services\HaversineService::calculate(
+                $prevLat, $prevLng, $warehouse['lat'], $warehouse['lng']
+            );
+
+            $legs[] = [
+                'route_id' => (int) $routeId,
+                'from_delivery_id' => $prevDeliveryId,
+                'to_delivery_id' => null,
+                'from_lat' => $prevLat,
+                'from_lng' => $prevLng,
+                'to_lat' => $warehouse['lat'],
+                'to_lng' => $warehouse['lng'],
+                'distance_km' => round($returnDistance, 4),
+                'duration_min' => null,
+                'geometry' => null,
+                'mode' => 'geodesic',
+            ];
+        }
+
+        return $legs;
+    }
+
+    private function reconstructVialRouteLegs(array $deliveriesFlat, array $warehouse, int $evaluationId): array
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('experimental');
+        $cachePath = "evaluation_legs/eval_{$evaluationId}_vial.json";
+
+        if ($disk->exists($cachePath)) {
+            try {
+                $cached = json_decode($disk->get($cachePath), true);
+                if (is_array($cached)) {
+                    return $cached;
+                }
+            } catch (\Throwable) {
+                // best-effort: regenerar si el cache está corrupto
+            }
+        }
+
+        $distanceService = app(\App\Services\DistanceService::class);
+        $distanceService->setMode('vial');
+
+        $legs = [];
+        $grouped = [];
+
+        foreach ($deliveriesFlat as $delivery) {
+            $grouped[$delivery['route_id']][] = $delivery;
+        }
+
+        foreach ($grouped as $routeId => $deliveries) {
+            if (empty($deliveries)) {
+                continue;
+            }
+
+            $prevLat = $warehouse['lat'];
+            $prevLng = $warehouse['lng'];
+            $prevDeliveryId = null;
+
+            foreach ($deliveries as $delivery) {
+                $result = $distanceService->calculate(
+                    $prevLat, $prevLng, (float) $delivery['latitude'], (float) $delivery['longitude']
+                );
+
+                $legs[] = [
+                    'route_id' => (int) $routeId,
+                    'from_delivery_id' => $prevDeliveryId,
+                    'to_delivery_id' => (int) $delivery['delivery_id'],
+                    'from_lat' => $prevLat,
+                    'from_lng' => $prevLng,
+                    'to_lat' => (float) $delivery['latitude'],
+                    'to_lng' => (float) $delivery['longitude'],
+                    'distance_km' => round($result['distance_km'], 4),
+                    'duration_min' => $result['duration_min'],
+                    'geometry' => $result['geometry'],
+                    'mode' => $result['mode'],
+                ];
+
+                $prevLat = (float) $delivery['latitude'];
+                $prevLng = (float) $delivery['longitude'];
+                $prevDeliveryId = (int) $delivery['delivery_id'];
+            }
+
+            $returnResult = $distanceService->calculate(
+                $prevLat, $prevLng, $warehouse['lat'], $warehouse['lng']
+            );
+
+            $legs[] = [
+                'route_id' => (int) $routeId,
+                'from_delivery_id' => $prevDeliveryId,
+                'to_delivery_id' => null,
+                'from_lat' => $prevLat,
+                'from_lng' => $prevLng,
+                'to_lat' => $warehouse['lat'],
+                'to_lng' => $warehouse['lng'],
+                'distance_km' => round($returnResult['distance_km'], 4),
+                'duration_min' => $returnResult['duration_min'],
+                'geometry' => $returnResult['geometry'],
+                'mode' => $returnResult['mode'],
+            ];
+        }
+
+        try {
+            $disk->put($cachePath, json_encode($legs));
+        } catch (\Throwable) {
+            // best-effort: el cache es un acelerador, no un requisito
+        }
+
+        return $legs;
     }
 
 }

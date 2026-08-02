@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { useParams } from 'next/navigation';
 import { evaluationsApi, Evaluation, RouteMetric, Anomaly, RouteLeg, RouteSequenceData, RouteSequenceMap, DeliveriesMap } from '@/lib/api';
-import { buildRouteSequence } from '@/lib/mapMarkers';
+import { buildRouteSequence } from '@/lib/routeSequence';
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });

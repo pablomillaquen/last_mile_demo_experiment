@@ -381,3 +381,144 @@ numerados y flechas como soluciones.
   experimentalmente).
 
 **Fecha**: 2026-07-31
+
+---
+
+## D020 — Tres baselines semánticos para la comparación experimental
+
+**Decisión**: La evaluación de estrategias de asignación automática debe distinguir **tres niveles de baseline** semánticamente distintos, nunca confundidos:
+
+1. **Baseline operacional (BL-O)**: la asignación manual hecha por el administrador experto. Es el **objetivo del negocio** del proyecto (reemplazar el trabajo manual).
+2. **Baseline técnico (BL-T)**: el seeder determinista actual (`RouteMeasurementDemoSeeder`). Es una **referencia reproducible para desarrollo**, no el objetivo.
+3. **Control experimental (BL-C)**: asignación aleatoria (`RandomAssignmentSeeder`) o heurística simple. Es el **piso de rendimiento** contra el que toda estrategia debe probar ventaja.
+
+**Contexto**: El plan de evolución original (Programa B) no definía contra qué comparar las estrategias de asignación. Existía el riesgo de optimizar contra el propio seeder de pruebas —el software que genera datos de demo— confundiendo la herramienta de desarrollo con el objetivo del negocio. El objetivo nunca fue superar al seeder sino al operador humano.
+
+**Razón**:
+- El seeder es código interno de pruebas; superarlo es trivial y no prueba valor operacional.
+- El operador experto es la referencia que importa al negocio, pero aún no es medible (requiere interfaz de asignación manual o datos históricos).
+- Un control aleatorio da una base estadística sólida (D016 exige comparaciones rigurosas).
+
+**Impacto**:
+- SPEC-010 implementa y mide **BL-T** y **BL-C**; **BL-O** se documenta como objetivo conceptual (supuesto S4 en spec.md) y su medición se planifica como trabajo futuro.
+- Toda conclusión de SPEC-010 se interpreta con las tres anclas explícitas en el reporte comparativo.
+- Se evita la falacia de "la estrategia supera al seeder, luego sirve".
+
+**Fecha**: 2026-08-01
+
+---
+
+## D021 — Dominio Valparaíso + SPEC-010 única (framework y primera comparación en el mismo ciclo)
+
+**Decisión**: 
+1. **Dominio experimental**: se mantiene **Gran Valparaíso** para SPEC-010. Santiago —el problema original— queda como validación externa futura.
+2. **Estructura**: SPEC-010 es **una sola spec** que construye el framework de evaluación y ejecuta la primera comparación de familias en el mismo ciclo, sin fragmentarse en 5 specs.
+
+**Contexto**: El problema original del proyecto es una empresa de reparto en Santiago (~500 paquetes, 4 vehículos, asignación manual). El plan del asistente proponía dividir el programa de algoritmos en 5 specs (framework, clustering, heurísticas VRP, comparación, integración) y considerar ambas ciudades. Cambiar territorio y algoritmo simultáneamente rompería la continuidad experimental.
+
+**Razón**:
+- Continuidad experimental: todo el laboratorio (SPEC-001–009, red vial, métricas, visualización) está calibrado sobre Valparaíso (D006, PI-013/PI-014 abiertas). Mudarse a Santiago en esta fase invalidaría comparaciones históricas.
+- Patrón del proyecto (construir → medir → evidenciar): cada spec cierra con evidencia en su propio ciclo; una spec-framework aislada no es testeable por sí misma.
+- La fragmentación en 5 specs fragmentaría la evidencia y retrasaría la primera medición de HYP-010-01.
+- La mención de k-means en SPEC-009 es ruido (decisión no tomada); el motor no tiene ningún algoritmo de asignación.
+
+**Impacto**:
+- SPEC-010 compara ambas familias (particionado vs construcción de rutas) en un mismo experimento, con clasificación conceptual A/B para el whitepaper.
+- Santiago se registra como **validación externa futura** (PI-013/PI-014 siguen abiertas).
+- SPEC-011 (orden intra-ruta/VRP) se planifica sobre la familia ganadora de SPEC-010.
+
+**Fecha**: 2026-08-01
+
+---
+
+## D022 — Definición matemática de M-10 (compacidad intra-cluster) se fija en H4, no en implementación
+
+**Decisión**: La métrica M-10 (compacidad intra-cluster) queda **pendiente de definición matemática formal antes de H4**. El término "centroide vial" queda **prohibido** en spec.md por ser ambiguo (no tiene definición estándar en un espacio no euclidiano). La referencia intra-cluster sobre la red vial debe elegirse entre alternativas con definición matemática precisa — p. ej. **medoid**, **punto minimizador de distancia vial**, **centroide geográfico proyectado** u otra equivalente — y esa elección se documenta como decisión formal **durante H4 (fase de diseño detallado/investigación)**, nunca como decisión implícita del código.
+
+**Contexto**: El checklist de SPEC-010 (CHK024) detectó que "centroide vial" es una ambigüedad de especificación: un centroide es un concepto de espacio vectorial y la red vial no tiene un centroide natural. Si la definición queda para la implementación, distintos implementadores podrían calcular cosas distintas (medoid vs proyección geográfica vs minimizador vial) y M-10 dejaría de ser comparable entre corridas — rompiendo la validez del diseño experimental.
+
+**Razón**:
+- La definición de una métrica pertenece al diseño experimental, no al código (Principio II, Decisiones Medibles).
+- Un medoid existe en cualquier matriz de distancias (funciona con distancias viales), es reproducible y es estándar en clustering no euclidiano.
+- El punto minimizador de distancia vial es sólido pero más costoso y en muchos casos converge al medoid.
+- El centroide geográfico proyectado es barato pero mezcla geometría euclidiana con métrica vial.
+- Elegir la alternativa exige conocer cómo interactúa con el resto de las métricas (M-1..M-9, M-11); por eso se decide en H4, cuando el harness y el benchmark ya existen.
+
+**Impacto**:
+- spec.md §9 registra M-10 como "pendiente de definición matemática antes de H4" con el listado de alternativas candidatas.
+- El checklist CHK024 se satisface solo cuando existe la definición formal (decisión D022+ o subdecisión en H4).
+- El implementador de M-10 no interpreta: aplica mecánicamente la definición registrada.
+
+**Fecha**: 2026-08-01
+
+---
+
+## D022a — M-10 se define como compacidad intra-cluster basada en medoid (decisión formal de H4)
+
+**Decisión**: M-10 (compacidad intra-cluster) queda definida matemáticamente como la **media ponderada de las distancias intra-cluster de cada paquete a su medoid de ruta**:
+
+```
+M-10 = ( Σ_r Σ_{p∈r} d(p, medoid(r)) ) / N
+medoid(r) = argmin_{q∈r} Σ_{p∈r} d(q, p)   (sobre la matriz de distancias activa)
+```
+
+donde `d` es la distancia de la **matriz activa** (vial si está disponible, geodésica en fallback). El medoid siempre existe en cualquier matriz de distancias, es reproducible, es estándar en clustering no euclidiano y no requiere proyectar un "centroide" sobre la red vial.
+
+**Contexto**: La decisión D022 fijó que la definición de M-10 se elige formalmente en H4 y prohibió el término "centroide vial". Al llegar H4, se evaluaron las tres alternativas candidatas (medoid, punto minimizador de distancia vial, centroide geográfico proyectado).
+
+**Razón**:
+- El medoid es la única alternativa con existencia garantizada y reproducible sobre una matriz de distancias arbitraria (vial o geodésica), sin proyección ni post-process.
+- El punto minimizador de distancia vial es más costoso (búsqueda sobre la red) y, en la práctica, tiende a coincidir con el medoid para los radios de cluster del benchmark; no justifica el costo extra.
+- El centroide geográfico proyectado mezcla geometría euclidiana con métrica vial y no es estable si un paquete se mueve unos metros (el punto proyectado puede saltar de arista).
+- M-10 se calcula sobre la misma matriz que alimenta al secuenciador y al evaluador, manteniendo coherencia interna (mismo dominio de distancias).
+
+**Impacto**:
+- `AssignmentEvaluator::compactness()` implementa mecánicamente esta definición (media ponderada sobre `avg_distance_to_medoid_km` por ruta).
+- `routeMetrics` expone `avg_distance_to_medoid_km` y `delivery_ids` (para trazabilidad del cálculo).
+- CHK024 queda satisfecho; spec.md §9 y la evidence-matrix se actualizan en H8.
+
+**Fecha**: 2026-08-01
+
+---
+
+## D023 — Normalización vial de puntos de entrega (proyección única previa con `/nearest`)
+
+**Decisión**: Antes de calcular cualquier matriz vial, cada punto del benchmark se proyecta **una única vez** sobre la red vial mediante el endpoint `/nearest` de OSRM. Las coordenadas originales permanecen inalteradas; las coordenadas proyectadas existen únicamente para las mediciones viales. Todas las estrategias utilizan exactamente la misma proyección, que queda persistida como artefacto reproducible (`road_projection.json`).
+
+**Contexto**: Al ejecutar la primera matriz vial del benchmark (H6), se detectó que OSRM realiza un snapping implícito durante `table`: puntos de entrega lejos de la red vial (zonas sin cobertura de la extracción OSM) se proyectan sobre la vía más cercana, pudiendo colapsar puntos distintos sobre el mismo segmento (H018). Medición: 0–28% de entregas por instancia con distancia vial < distancia geodésica (físicamente imposible), peor seed 101 (42/150). El snapping implícito es opaco y distorsiona la variable dependiente del experimento (M-7/M-8/M-9).
+
+**Razón**:
+- Un punto del benchmark representa **una dirección de entrega**, y una dirección es accesible desde una vía; el punto matemático y el nodo vial desde el que se entrega no son necesariamente el mismo objeto. El snapping es, por tanto, una **transformación del modelo de observación**, no una corrección de datos.
+- La proyección única y previa elimina el sesgo del snapping implícito sin alterar el benchmark congelado (D016): se crea una **segunda vista** del mismo conjunto (representación vial derivada), mientras la representación espacial original sigue alimentando el modo geodésico.
+- Es determinista, reproducible y trazable: un artefacto por instancia, independiente de estrategia, corrida y orden.
+- La alternativa de `radiuses` + fallback geodésico mezcla dos métricas distintas (red y geodésica) en una sola matriz, rompiendo la univocidad de M-9; la de regenerar el benchmark viola D016.
+
+**Impacto**:
+- `OsrmClient` gana un método `nearest()`; se crea el servicio `RoadProjector` que proyecta una vez por instancia y persiste el artefacto.
+- `BatchRoadDistanceProvider` construye la matriz vial sobre las coordenadas proyectadas.
+- Se agrega la métrica auxiliar **M-12** (distancia de proyección: media, mediana, máximo, P95) como control de calidad, fuera del criterio de selección (CA-12), permitiendo detectar instancias anómalas sin distorsionar las métricas principales.
+- El reporte vial reporta la evidencia de proyección por instancia (porcentaje, media, máximo).
+- H018 y H019 registran el hallazgo; la evidence-matrix se actualiza en H8.
+
+**Fecha**: 2026-08-01
+
+## D024 — Los artefactos experimentales congelados nunca dependen exclusivamente de la base de datos (preservación > reproducibilidad)
+
+**Decisión**: Todo artefacto experimental congelado (benchmark, baseline, matrices de distancia, proyecciones) debe existir como **artefacto independiente y versionado fuera de la base de datos**, acompañado de su hash de integridad (SHA-256). La base de datos es una **copia de trabajo**; el artefacto es el activo de referencia. Los tests de investigación **jamás** ejecutan `RefreshDatabase` contra la base de datos principal (debe usarse siempre una conexión de prueba aislada, p. ej. sqlite `:memory:`).
+
+**Contexto**: Tras correr la suite de tests, se detectó que la base de datos principal había sido borrada (benchmark, runs, paquetes, rutas, evaluaciones, settings). La causa raíz no fue metodológica sino de configuración: el contenedor Docker exporta `DB_CONNECTION=pgsql`, `DB_HOST=postgres`, `DB_DATABASE=lastmile` y `APP_ENV=local` como variables de entorno reales, y PHPUnit 11 solo sobreescribe variables ya definidas cuando el elemento `<env>` lleva `force="true"` (`PhpHandler::handleEnvVariables`: `if ($force || getenv($name) === false)`). Sin `force`, las `<env>` de `phpunit.xml` (sqlite `:memory:`) eran ignoradas y `RefreshDatabase` ejecutaba `migrate` sobre postgres, destruyendo los datos. Adicionalmente, Dotenv lee `$_SERVER` antes que `$_ENV` (`ServerConstAdapter` primero en `RepositoryBuilder::DEFAULT_ADAPTERS`), y PHPUnit `<env>` no toca `$_SERVER`; por eso se requirieron entradas `<server>` en `phpunit.xml`.
+
+**Razón**:
+- El benchmark deja de ser un proceso reconstruible y pasa a ser un **activo congelado** (D016): si la BD desaparece, se restaura desde el artefacto, no se regenera.
+- **Preservación ≠ Reproducibilidad**: reproducibilidad significa "puedo reconstruirlo"; preservación significa "nunca tuve que reconstruirlo". Para auditoría y publicación, la preservación es la evidencia directa de que las mismas instancias se usaron en todo el estudio; la reconstrucción (aunque determinista por seed) deja espacio para dudas metodológicas.
+- Separar los mundos de test y de investigación evita que un error de configuración (o un comportamiento imprevisto de Laravel/PHPUnit) destruya el activo experimental.
+- Es un problema conocido en Laravel: variables de entorno heredadas del proceso (contenedor, CI) pueden anular la configuración declarada en `phpunit.xml`; el fallo es silencioso porque los tests pasan, solo se descubre la destrucción después.
+
+**Impacto**:
+- Comandos nuevos: `php artisan baseline:export` (serializa el benchmark a `artifacts/benchmark/benchmark.json` + `.sha256`), `baseline:verify` (compara BD contra el artefacto, incluida integridad SHA-256), `baseline:restore` (recarga la BD desde el artefacto).
+- `phpunit.xml`: `<env ... force="true"/>` en `APP_ENV` y todas las vars `DB_*`, más `<server .../>` para las mismas, garantizando que los tests siempre corran contra sqlite `:memory:` aunque el contenedor exporte vars pgsql.
+- `tests/TestCase.php`: guard de preservación que aborta cualquier test si `config('database.default') !== 'sqlite'`, fallando de forma explícita y temprana ante un futuro cambio de configuración.
+- El artefacto del benchmark queda versionado en el repositorio (`artifacts/benchmark/`), trazable e independiente del estado mutable de la BD.
+- BUG-007 documenta la causa raíz de configuración; este episodio también explica la pérdida de datos del frontend reportada por el usuario (misma causa, corrida previa de la suite).
+
+**Fecha**: 2026-08-01

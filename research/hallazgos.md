@@ -264,3 +264,49 @@ Todos los hallazgos H001–H006 del baseline (modo geodésico) fueron re-evaluad
 4. Este hallazgo es más relevante para la evolución del proyecto que BUG-004 (defecto técnico heredado), porque revela una limitación del instrumento visual actual.
 
 **Preguntas que responde**: PI-017 (abre futura investigación).
+
+---
+
+## H018
+
+**Enunciado**: OSRM realiza un snapping implícito durante `table`: cuando un punto de entrega queda lejos de la red vial (fuera del área cubierta por la extracción OSM), OSRM proyecta el punto sobre la vía más cercana, pudiendo colapsar puntos distintos sobre el mismo segmento y producir distancias viales *menores* que la distancia geodésica — físicamente imposible en una red real.
+
+**Evidencia**: SPEC-010, instancias del benchmark congelado (D016). Medición sobre las 10 instancias de comparación: 0–28% de las entregas por instancia quedan a >30% bajo la distancia geodésica del depósito (peor: seed 101 con 42/150 = 28%; seeds 102, 103, 104 limpias; seeds 105–110 entre 5 y 32/500). Caso concreto seed 101: dos puntos a 1.76 km geodésicos arrojan 0.02 km viales porque ambos colapsan sobre Avenida Altamirano (proyección a 1.4 y 3.1 km de su ubicación real).
+
+**Impacto**:
+1. Las matrices viales sin proyección explícita son inválidas para mediciones comparativas (M-7/M-8/M-9): distorsionan la variable dependiente.
+2. La separación de la representación espacial (coordenadas originales) de la representación vial (coordenadas proyectadas) es necesaria: un punto de entrega representa una dirección accesible desde una vía, no un punto en un cerro.
+3. Motiva la decisión **D023** (proyección vial única previa con `/nearest`) y la métrica de control de calidad **M-12** (distancia de proyección).
+
+**Preguntas que responde**: PI-019 (condición de validez del modo vial), PI-012.
+
+---
+
+## H019
+
+**Enunciado**: El snapping implícito de OSRM corrompe la matriz vial solo cuando el benchmark incluye zonas sin cobertura de red; las instancias cuyas entregas caen íntegramente en la red (seeds 102–104) producen matrices viales coherentes (distancia vial ≥ geodésica).
+
+**Evidencia**: SPEC-010, medición de cobertura sobre las 10 instancias de comparación: seeds 102, 103, 104 = 0 puntos proyectados; seeds 105–110 = 1.6–6.4%; seed 101 = 28%.
+
+**Impacto**:
+1. Valida que la proyección vial es una transformación de observación (cambio de representación), no una corrección de datos defectuosos: la red vial es la que tiene cobertura parcial.
+2. Permite cuantificar la severidad por instancia con M-12 y, si se desea, invalidar instancias que superen un umbral de proyección sin tocar el benchmark congelado.
+
+**Preguntas que responde**: PI-012.
+
+## H020
+
+**Enunciado**: En el grid vial válido (post BUG-005), ninguna estrategia supera el criterio de selección pre-registrado (CA-12): las estrategias de ambas familias mejoran costo vial (M-9, +25% a +32% sobre el mejor baseline BL-T) y factibilidad (M-8, +7% a +32%), pero todas empeoran el balance temporal (M-7, -341% a -525%): la ventaja de costo no se mantiene en ≥70% de las instancias (consistencia M-9 = 0.6 < 0.7). Se documenta H0.
+
+**Evidencia**: SPEC-010, reporte vial `comparison_vial_20260801_154453.json` (70 corridas, 10 instancias comparación × 7 estrategias; veredicto idéntico al reporte válido previo `comparison_vial_20260801_140448.json`):
+- M-9 mean: BL-T=830.48, BL-C=1077.53, A1=588.90, A2=617.57, B1=595.16, B2=593.80, B3=568.45
+- M-8 mean: BL-T=0.70, BL-C=0.60, A1=0.80, A2=0.75, B1=0.825, B2=0.875, B3=0.925
+- M-7 mean: BL-T=0.2014, BL-C=0.0576, A1=0.31, A2=0.3058, B1=0.3599, B2=0.254, B3=0.2742
+- Veredicto: todas reclaman M-8+M-9 (A2 solo M-9, +7.1% < umbral en M-8) pero consistencia M-9 = 0.6 → pasa = false. A2 no reclama 2 métricas.
+
+**Impacto**:
+1. HYP-010-01 (familia B construye rutas mejor balanceadas) no se confirma en este dominio: la familia B supera a la A en las tres métricas (B3 es la mejor en costo), pero ninguna supera el umbral + consistencia.
+2. La comparación queda a nivel de evidencia descriptiva, no de selección automática: se debe decidir en evidencia qué estrategia continúa a SPEC-011 (ordenamiento intra-ruta), per spec §Criterio de Selección (H0).
+3. M-7 revela un trade-off estructural: asignar para minimizar recorrido (savings/vecindad) concentra tiempo en pocas rutas; los baselines (especialmente BL-C, CV 0.058) son excepcionalmente balanceados porque asignan por cercanía al depósito/cluster sin considerar costo de tour.
+
+**Preguntas que responde**: PI-019, HYP-010-01.

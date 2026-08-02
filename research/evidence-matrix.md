@@ -40,6 +40,7 @@
 | PI-016 | Pregunta | `research/preguntas-investigacion.md` | SPEC-008, H012–H015 |
 | PI-017 | Pregunta | `research/preguntas-investigacion.md` | SPEC-008, H013, H015–H017 |
 | PI-018 | Pregunta | `research/preguntas-investigacion.md` | SPEC-008, H017, dirección de recorrido |
+| PI-019 | Pregunta | `research/preguntas-investigacion.md` | SPEC-010, HYP-010-01, D016, D018, D020, D021 |
 | D001 | Decisión | `research/decisiones.md` | SPEC-001, Diseño metodológico |
 | D002 | Decisión | `research/decisiones.md` | SPEC-002, Motor de evaluación |
 | D003 | Decisión | `research/decisiones.md` | SPEC-004, ExperimentRepository |
@@ -57,6 +58,11 @@
 | D015 | Decisión | `research/decisiones.md` | SPEC-008 — Split view como intervención experimental |
 | D016 | Decisión | `research/decisiones.md` | SPEC-008 — M4 como evaluación exploratoria, no controlada |
 | D017 | Decisión | `research/decisiones.md` | Inmutabilidad de documentos técnicos publicados |
+| D018 | Decisión | `research/decisiones.md` | SPEC-008 — Visualizaciones como intervenciones experimentales competidoras |
+| D019 | Decisión | `research/decisiones.md` | SPEC-009 — Evolución productiva de la visualización (desviación de D018) |
+| D020 | Decisión | `research/decisiones.md` | SPEC-010 — Tres baselines semánticos (operacional/técnico/control) |
+| D021 | Decisión | `research/decisiones.md` | SPEC-010 — Dominio Valparaíso + spec única (framework y primera comparación) |
+| D022 | Decisión | `research/decisiones.md` | SPEC-010 — Definición matemática de M-10 (compacidad) se fija en H4; "centroide vial" prohibido |
 | BUG-001 | Bug | `research/bugs.md` | Exp001 modificado por `experiments:sync` — inmutable agregado |
 | BUG-002 | Bug | `research/bugs.md` | Mapa sin geometría vial OSRM — RESUELTO (SPEC-007) |
 | BUG-003 | Bug | `research/bugs.md` | Falta selector visual geodésico/vial — RESUELTO (SPEC-007) |
@@ -111,14 +117,15 @@
 | PI-016 | H012, H013, H014, H015 | — |
 | PI-017 | H013, H015, H016, H017 | — |
 | PI-018 | H017 | — |
+| PI-019 | H001, H005, H006, H007–H010, H012 | — |
 
 ## Estado de IDs
 
 | Tipo | Total | Pendientes |
 |------|-------|------------|
-| Hallazgos | 17 (H001–H017) | — |
-| Preguntas | 18 (PI-001–PI-018) | PI-013, PI-014, PI-015, PI-018 investigación futura; PI-016, PI-017 respondidas parcialmente |
-| Decisiones | 17 (D001–D017) | — |
+| Hallazgos | 17 (H001–H017) | H018 (SPEC-009) pendiente de documentar; H019+ (SPEC-010) |
+| Preguntas | 19 (PI-001–PI-019) | PI-013, PI-014, PI-015, PI-018 investigación futura; PI-016, PI-017 respondidas parcialmente; PI-019 abierta (SPEC-010) |
+| Decisiones | 22 (D001–D022) | — |
 | Contribuciones | 5 (C001–C005) | — |
 | Validaciones | 6 (V001–V006) | — |
 | Bugs | 4 (BUG-001—BUG-004) | Todos resueltos |
