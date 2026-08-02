@@ -4,7 +4,7 @@
 
 **Created**: 2026-08-01
 
-**Status**: Draft
+**Status**: Cerrada (2026-08-02). HYP-010-01 refutada: ninguna estrategia supera CA-12 (H020, H0 documentada). Continúa a SPEC-011 (orden intra-ruta). Evidencia completa en `technical-report.md`.
 
 ## 1. Contexto
 

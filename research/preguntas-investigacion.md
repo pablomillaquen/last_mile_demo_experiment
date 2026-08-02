@@ -252,11 +252,11 @@ Cada pregunta tiene:
 - **Familia B — Construcción de rutas**: Sweep, Clarke-Wright/Savings, Nearest-greedy.
 - **Baselines (D020)**: BL-T (seeder técnico), BL-C (aleatorio control); BL-O (operador experto) como objetivo conceptual no medible aún (S4).
 
-**Estado**: Abierta — SPEC-010 (draft). Cierra en SPEC-010 con la evidencia del benchmark.
+**Estado**: Cerrada — SPEC-010 (2026-08-02). El benchmark vial (70 corridas, 10 instancias × 7 estrategias) no confirma HYP-010-01: ninguna estrategia supera el criterio de selección pre-registrado (CA-12). La evidencia descriptiva (H020) muestra que la familia B supera a la A en las tres métricas operacionales (B3-NearestNeighbor es la mejor en M-9 y M-8), pero el trade-off estructural con M-7 (balance de tiempo) impide la selección automática. B3 queda como candidato natural a continuar en SPEC-011, decisión en evidencia.
 
-**Hallazgos relacionados**: H001, H005, H006, H007–H009, H010, H012, H015; H019+ (nuevos, SPEC-010).
+**Hallazgos relacionados**: H001, H005, H006, H007–H009, H010, H012, H015; H018–H020 (nuevos, SPEC-010).
 
-**Fase objetivo**: SPEC-010 (en ejecución).
+**Fase objetivo**: SPEC-010 (cerrada).
 
 ---
 
@@ -268,8 +268,8 @@ Cada pregunta tiene:
 
 **Naturaleza**: Investigación experimental complementaria — control de calidad del instrumento de medición vial (no forma parte del criterio de selección CA-12).
 
-**Estado**: Abierta — cierra en SPEC-010 con la evidencia de proyección del reporte vial.
+**Estado**: Cerrada — SPEC-010 (2026-08-02). La evidencia de proyección del reporte vial (`comparison_vial_20260801_154453.json`, M-12 por instancia) cuantifica la pérdida de representación: seeds 102, 103 con proyección casi nula (media < 75 m); seeds 105–110 con media 1.0–1.8 km y máximos > 10 km; seed 101 con media 2.2 km y P95 3.3 km (la instancia más afectada). La proyección vial única (D023) con `/nearest` queda validada como control de calidad (M-12 fuera del criterio de selección CA-12); no se declara invalidación automática de instancias, pero seed 101 se señala como candidata a revisión en SPEC-011.
 
 **Hallazgos relacionados**: H018, H019.
 
-**Fase objetivo**: SPEC-010 (en ejecución).
+**Fase objetivo**: SPEC-010 (cerrada).

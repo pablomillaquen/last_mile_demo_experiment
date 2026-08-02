@@ -63,10 +63,21 @@
 | D020 | Decisión | `research/decisiones.md` | SPEC-010 — Tres baselines semánticos (operacional/técnico/control) |
 | D021 | Decisión | `research/decisiones.md` | SPEC-010 — Dominio Valparaíso + spec única (framework y primera comparación) |
 | D022 | Decisión | `research/decisiones.md` | SPEC-010 — Definición matemática de M-10 (compacidad) se fija en H4; "centroide vial" prohibido |
+| D022a | Decisión | `research/decisiones.md` | SPEC-010 — M-10 = compacidad intra-cluster basada en medoid (decisión formal de H4) |
+| D023 | Decisión | `research/decisiones.md` | SPEC-010 — Normalización vial de puntos de entrega (proyección única previa con `/nearest`) |
+| D024 | Decisión | `research/decisiones.md` | SPEC-010 — Artefactos congelados independientes de la BD (preservación > reproducibilidad) |
+| D025 | Decisión | `research/decisiones.md` | SPEC-010 — Protocolo de calibración común ejecutado con parámetros congelados (CA-11) |
+| D026 | Decisión | `research/decisiones.md` | SPEC-010 — Factibilidad por rango de presupuesto + análisis de sensibilidad (S3, T035) |
+| D027 | Decisión | `research/decisiones.md` | SPEC-010 — Selección por estrategia, veredicto mecánico; ninguna pasa CA-12 (H0) |
 | BUG-001 | Bug | `research/bugs.md` | Exp001 modificado por `experiments:sync` — inmutable agregado |
 | BUG-002 | Bug | `research/bugs.md` | Mapa sin geometría vial OSRM — RESUELTO (SPEC-007) |
 | BUG-003 | Bug | `research/bugs.md` | Falta selector visual geodésico/vial — RESUELTO (SPEC-007) |
 | BUG-004 | Bug | `research/bugs.md` | RoutePanel no actuaba sobre MapView en modo simple — RESUELTO (SPEC-008) |
+| BUG-005 | Bug | `research/bugs.md` | Matriz vial incompleta (bloques diagonales, inter-bloque en 0) — RESUELTO (SPEC-010) |
+| BUG-006 | Bug | `research/bugs.md` | Reporte vial con distancias geodésicas válidas pero duraciones null — RESUELTO (SPEC-010) |
+| BUG-007 | Bug | `research/bugs.md` | Suite borraba la BD principal (phpunit env sin force) — CERRADO (2026-08-01) |
+| BUG-008 | Bug | `research/bugs.md` | Evaluaciones históricas incompletas (output_path + route_legs) — CERRADO (2026-08-01) |
+| BUG-009 | Bug | `research/bugs.md` | Modo vial ausente en mapas — CERRADO (2026-08-01) |
 | C001 | Contribución | `research/contribuciones.md` | SPEC-001, SPEC-002, SPEC-003, SPEC-004 |
 | C002 | Contribución | `research/contribuciones.md` | SPEC-003, SPEC-004 |
 | C003 | Contribución | `research/contribuciones.md` | SPEC-004, data-model.md |
@@ -94,6 +105,9 @@
 | H015 | SPEC-008 validación visual: "La función que más utilicé fue aislar una ruta" |
 | H016 | SPEC-008 validación visual: "Estos controles no añaden ruido, son muy útiles" |
 | H017 | SPEC-008 validación visual: "No logro determinar qué dirección tomó la ruta" |
+| H018 | SPEC-010 — Snapping implícito de OSRM colapsa puntos fuera de la red vial (0–28% entregas con vial < geodésica) |
+| H019 | SPEC-010 — Instancias sin zonas sin cobertura (seeds 102–104) producen matrices viales coherentes |
+| H020 | SPEC-010 — Ninguna estrategia supera CA-12 en el grid vial válido; se documenta H0 |
 
 ## Matriz Pregunta → Hallazgos → Contribución
 
@@ -117,15 +131,16 @@
 | PI-016 | H012, H013, H014, H015 | — |
 | PI-017 | H013, H015, H016, H017 | — |
 | PI-018 | H017 | — |
-| PI-019 | H001, H005, H006, H007–H010, H012 | — |
+| PI-019 | H001, H005, H006, H007–H010, H012, H018–H020 | — |
+| PI-020 | H018, H019 | — |
 
 ## Estado de IDs
 
 | Tipo | Total | Pendientes |
 |------|-------|------------|
-| Hallazgos | 17 (H001–H017) | H018 (SPEC-009) pendiente de documentar; H019+ (SPEC-010) |
-| Preguntas | 19 (PI-001–PI-019) | PI-013, PI-014, PI-015, PI-018 investigación futura; PI-016, PI-017 respondidas parcialmente; PI-019 abierta (SPEC-010) |
-| Decisiones | 22 (D001–D022) | — |
+| Hallazgos | 20 (H001–H020) | — |
+| Preguntas | 20 (PI-001–PI-020) | PI-013, PI-014, PI-015, PI-018 investigación futura; PI-016, PI-017 respondidas parcialmente; PI-019, PI-020 cerradas (SPEC-010) |
+| Decisiones | 27 (D001–D027) | — |
 | Contribuciones | 5 (C001–C005) | — |
 | Validaciones | 6 (V001–V006) | — |
-| Bugs | 4 (BUG-001—BUG-004) | Todos resueltos |
+| Bugs | 9 (BUG-001—BUG-009) | Todos cerrados |

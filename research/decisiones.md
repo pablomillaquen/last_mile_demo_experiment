@@ -522,3 +522,62 @@ donde `d` es la distancia de la **matriz activa** (vial si está disponible, geo
 - BUG-007 documenta la causa raíz de configuración; este episodio también explica la pérdida de datos del frontend reportada por el usuario (misma causa, corrida previa de la suite).
 
 **Fecha**: 2026-08-01
+
+## D025 — Protocolo de calibración común ejecutado con parámetros congelados en `config/experimental.php` (CA-11)
+
+**Decisión**: Los parámetros de todas las estrategias de SPEC-010 quedan fijados por un **protocolo de calibración común pre-registrado**, materializado en `backend/config/experimental.php`, y **congelados antes** de la corrida comparativa vial (CA-11). No se re-ajusta ningún parámetro tras ver los resultados comparativos (CA-12, prohibición post-hoc).
+
+**Contexto**: La spec exige (sección Calibración de Parámetros) que toda estrategia tenga parámetros por defecto documentados en una configuración central, una búsqueda exploratoria común y un congelamiento pre-registrado. La configuración central ya existía; al cerrar H8 se verifica que las corridas comparativas usan exactamente esos valores.
+
+**Parámetros congelados por estrategia** (config `experimental.strategies` = lo que registran los `assignment_runs`):
+- BL-T: `[]` (sin parámetros; replica el seeder determinista).
+- BL-C: `{seed: 0}`.
+- A1-KMeans: `{k: 4, init: 'kmeans++', max_iterations: 100, tolerance: 0.001, seed: 0, repetitions: 1}`.
+- A2-BalancedKMeans: ídem A1 + `capacity_tolerance: 0` (condiciones idénticas a B1–B3, D018).
+- B1-Sweep: `{start_angle_deg: 0, direction: 'clockwise'}`.
+- B2-ClarkeWright: `{variant: 'parallel', merge_criterion: 'max_savings'}`.
+- B3-NearestNeighbor: `{insertion_rule: 'nearest_to_last'}`.
+
+**Búsqueda exploratoria**: se declaró la métrica de ajuste común (`fit_metric: M-9`) y el subconjunto de calibración (`calibration_seeds: [201, 202, 203]`). Las variantes documentadas en spec.md §4 definen los parámetros; no se introdujeron parámetros extra sin justificación metodológica.
+
+**Verificación**: las 70 corridas comparativas viales (7 estrategias × 10 instancias) usan los valores congelados (metadata en `assignment_runs.params`); las 3 instancias de calibración quedan **excluidas** de la corrida (0 corridas viales con seeds 201–203).
+
+**Fecha**: 2026-08-02
+
+## D026 — Factibilidad por rango de presupuesto y análisis de sensibilidad (S3, T035)
+
+**Decisión**: La factibilidad (M-8) se reporta **por rango de presupuesto diario**, no contra un único umbral. Se ejecuta un análisis de sensibilidad (comando `experimental:sensitivity`) que re-secuenciando las asignaciones viales persistidas (el tour del secuenciador neutro es fijo e independiente del presupuesto) evalúa M-8 para presupuestos de 360 a 720 minutos. El presupuesto de referencia del reporte comparativo es 480 min (`config('experimental.daily_budget_min')`).
+
+**Contexto**: El supuesto S3 de la spec exige que la factibilidad se interprete como función del presupuesto y no como un valor puntual. Al cerrar H8 se ejecutó el análisis sobre las corridas viales existentes sin re-ejecutar el grid.
+
+**Resultados (media M-8 por estrategia, presupuestos 360/480/720)**:
+- BL-T: 0.525 / 0.700 / 0.900.
+- BL-C: 0.450 / 0.600 / 0.650.
+- B1-Sweep: 0.675 / 0.825 / 0.975.
+- A1-KMeans: 0.650 / 0.800 / 1.000.
+- A2-BalancedKMeans: 0.650 / 0.750 / 1.000.
+- B2-ClarkeWright: 0.700 / 0.875 / 1.000.
+- B3-NearestNeighbor: 0.725 / 0.925 / 1.000.
+
+**PI-005 (densidad alta cerca de bodega)**: en las instancias concentradas (seeds 101–104), todas las estrategias logran M-8 = 1.0 incluso a presupuesto 360 — la alta densidad cerca del depósito satura el presupuesto sin afectar la factibilidad, validando que el harness maneja el micro-ruteo de bodega (H006).
+
+**Artefacto**: `storage/app/experimental/reports/sensitivity_vial_*.json` (rango 360–720, agregados por estrategia + por instancia).
+
+**Fecha**: 2026-08-02
+
+## D027 — Selección por estrategia con veredicto mecánico; ninguna estrategia supera CA-12 (H0 documentada)
+
+**Decisión**: El criterio de selección pre-registrado (umbral ≥10% + consistencia ≥70% en ≥2 de M-7/M-8/M-9, `config('experimental.selection')`) se aplica **mecánicamente a nivel de estrategia** (no de familia) en el reporte comparativo. El veredicto de la corrida vial válida (post BUG-005) es: **ninguna estrategia supera el criterio** → se documenta la **H0 de HYP-010-01** y la decisión de qué continúa a SPEC-011 se toma en evidencia (spec.md §Criterio de Selección), sin re-interpretar resultados.
+
+**Contexto**: H020 documenta el veredicto con datos del reporte vial `comparison_vial_20260801_154453.json`. La selección automática no declara ganador; la comparación queda como evidencia descriptiva.
+
+**Veredicto por estrategia** (improved / consistencia / pasa):
+- A1-KMeans: 2 métricas mejoran (M-8 +14%, M-9 +29%) pero M-7 −438% y consistencia M-9 = 0.6 < 0.7 → **no pasa**.
+- A2-BalancedKMeans: 1 métrica (M-9 +26%) → **no pasa** (requiere ≥2).
+- B1-Sweep: 2 métricas (M-8 +18%, M-9 +28%) pero consistencia M-9 = 0.6 → **no pasa**.
+- B2-ClarkeWright: 2 métricas (M-8 +25%, M-9 +29%) pero consistencia M-9 = 0.6 → **no pasa**.
+- B3-NearestNeighbor: 2 métricas (M-8 +32%, M-9 +32%) pero consistencia M-9 = 0.6 → **no pasa**.
+
+**Impacto**: HYP-010-01 no se confirma en este dominio (H020). B3 es la mejor en M-9 y M-8 (media) y A2 la que menos reclama; la evidencia descriptiva deja a B3 como candidato natural a continuar en SPEC-011, sujeto a decisión en evidencia.
+
+**Fecha**: 2026-08-02

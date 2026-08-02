@@ -1,6 +1,6 @@
 # Research — SPEC-010: Evaluación experimental de estrategias de asignación automática
 
-## Estado: Abierta (esqueleto)
+## Estado: Cerrada (2026-08-02)
 
 ## 1. Fundamento experimental (HYP-010-01)
 
