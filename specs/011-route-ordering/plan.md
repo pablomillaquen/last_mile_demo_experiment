@@ -1,7 +1,8 @@
-# Plan — SPEC-011: Ordenamiento intra-ruta (VRP) sobre la estrategia seleccionada
+# Plan — SPEC-011: Ordenamiento intra-ruta (VRP) sobre la estrategia elegida
 
 **Estado**: En planificación (2026-08-02)
 **Hereda de**: SPEC-010 (harness, benchmark, evidencia H018–H020, decisiones D020–D027)
+**Documentos de planificación**: [spec.md](spec.md), [research.md](research.md) (diseño experimental pre-registrado), [tasks.md](tasks.md) (hitos H0–H4), [checklists/requirements.md](checklists/requirements.md) (gates), [quickstart.md](quickstart.md) (validación).
 
 ## Technical Context
 

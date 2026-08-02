@@ -1,10 +1,12 @@
-# Feature Specification (draft): Ordenamiento intra-ruta (VRP) sobre la estrategia seleccionada
+# Feature Specification (draft): Ordenamiento intra-ruta (VRP) sobre la estrategia elegida
 
 **Feature Branch**: `011-route-ordering`
 
 **Created**: 2026-08-02
 
 **Status**: Draft (en planificación)
+
+**Documentos de planificación**: [plan.md](plan.md), [research.md](research.md), [tasks.md](tasks.md), [checklists/requirements.md](checklists/requirements.md), [quickstart.md](quickstart.md).
 
 **Estado heredado**: SPEC-010 CERRADA (2026-08-02). HYP-010-01 refutada (H020): ninguna estrategia supera CA-12. B3-NearestNeighbor es la estrategia **elegida para continuar la investigación** por su mejor desempeño descriptivo (mejor M-9 = 568 km y M-8 = 0.925, mejor sensibilidad de presupuesto en el rango 360–720). Esta elección **no constituye una validación definitiva** de B3 como mejor estrategia: el posible acoplamiento estrategia–secuenciador quedó registrado como KD-002. Decisiones heredadas: D020–D027, incluyendo **D022a** (M-10 = compacidad intra-cluster basada en medoid, que este spec reutiliza sin volver a decidirla).
 
