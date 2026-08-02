@@ -210,11 +210,13 @@ SPEC-010 construye el harness de evaluación y ejecuta la primera comparación c
 
 ## 15. Trabajo futuro
 
-- **SPEC-011**: ordenamiento intra-ruta (VRP) sobre la estrategia seleccionada — B3-NearestNeighbor es el candidato natural por evidencia descriptiva; resuelve el trade-off M-7 del secuenciador neutro y permite re-evaluar el valor de la red vial durante la construcción (sección 10.2).
+Las líneas siguientes son **Knowledge Debt** (KD-001–KD-004 en `research/knowledge-debt.md`): preguntas válidas cuya evidencia actual no permite decidir, y que justifican abrir nuevas SPECs — no son una lista arbitraria de funcionalidades.
+
+- **SPEC-011**: ordenamiento intra-ruta (VRP) sobre la estrategia seleccionada — B3-NearestNeighbor es el candidato natural por evidencia descriptiva; resuelve el trade-off M-7 del secuenciador neutro y permite re-evaluar el valor de la red vial durante la construcción (sección 10.2). Al cambiar el secuenciador, **KD-002** podrá cuantificar el acoplamiento estrategia-secuenciador.
+- **KD-001** — función objetivo multi-criterio: ¿existe una estrategia/objetivo que mejore balance (M-7) y costo (M-9) simultáneamente?
+- **KD-003** — validación con datos reales de operación (PI-015/PI-005, BL-O medible).
+- **KD-004** — validación externa geográfica (PI-013/PI-014, otro grafo OSRM).
 - **SPEC-010B** (opcional): extensión de la Familia A con DBSCAN/HDBSCAN.
-- **Validación externa**: datos reales y Santiago (PI-013/PI-014).
-- **Medición de BL-O** con interfaz de asignación manual o datos históricos (S4).
-- **Función objetivo multi-objetivo**: incorporar el balance de tiempo (M-7) como restricción o término ponderado en la decisión de negocio.
 
 ---
 

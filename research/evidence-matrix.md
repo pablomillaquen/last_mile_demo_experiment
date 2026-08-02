@@ -35,6 +35,10 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 
 | ID | Tipo | Fuente | Evidencia |
 |----|------|--------|-----------|
+| KD-001 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010, H020, trade-off M-7↔M-8/M-9 sin resolver |
+| KD-002 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010, B2 vs B3, acoplamiento estrategia-secuenciador sin cuantificar |
+| KD-003 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010, benchmark sintético, PI-015/PI-005 |
+| KD-004 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010, dominio Valparaíso, PI-013/PI-014 |
 | H001 | Hallazgo | `research/hallazgos.md` | SPEC-003, Evaluaciones 2,4,6 |
 | H002 | Hallazgo | `research/hallazgos.md` | SPEC-004, Experimento 001 |
 | H003 | Hallazgo | `research/hallazgos.md` | SPEC-004, Experimento 001 (Evaluaciones 2–7) |
@@ -163,6 +167,19 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | PI-019 | H001, H005, H006, H007–H010, H012, H018–H020 | — |
 | PI-020 | H018, H019 | — |
 
+## Knowledge Debt
+
+*Artifacto propuesto en EDSE. Definición, criterios estrictos de creación y distinción vs deuda documental: ver `research/knowledge-debt.md` y skill EDSE.*
+
+| ID | PI origen | Evidencia actual | Insuficiencia | Acción futura | Estado |
+|----|-----------|------------------|---------------|---------------|--------|
+| KD-001 | PI-019 | H020: todas mejoran M-9/M-8, todas empeoran M-7 | No responde si existe estrategia/función objetivo que mejore balance y costo simultáneamente | Investigación de funciones multi-objetivo / restricción dura de balance | Abierta |
+| KD-002 | PI-019 | B3 (geométrico) > B2 (vial) en M-9 | No cuantifica cuánto aporta la estrategia vs el secuenciador | Experimento factorial estrategia × secuenciador (conecta SPEC-011) | Abierta |
+| KD-003 | PI-015, PI-005 | Harness válido sobre benchmark sintético | No demuestra resultados con datos reales de operación | Validación externa con datos reales / BL-O | Abierta |
+| KD-004 | PI-013, PI-014 | Resultados válidos en Gran Valparaíso | No responde si generaliza a otra morfología vial | Re-ejecutar harness con otro grafo OSRM | Abierta |
+
+**Nota**: las celdas `—` del Mapa de Trazabilidad (sección superior) son **deuda documental** (cadena no registrada formalmente), no Knowledge Debt. Para que un `—` sea KD deben cumplirse los cinco criterios estrictos (PI explícita + experimento ejecutado + evidencia + insuficiencia + nueva investigación). Registro de deuda documental: `research/knowledge-debt.md` §"No es KD".
+
 ## Estado de IDs
 
 | Tipo | Total | Pendientes |
@@ -172,4 +189,5 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | Decisiones | 27 (D001–D027) | — |
 | Contribuciones | 5 (C001–C005) | — |
 | Validaciones | 6 (V001–V006) | — |
+| Knowledge Debt | 4 (KD-001–KD-004) | Todos abiertos (resuelven con nuevas SPECs) |
 | Bugs | 9 (BUG-001—BUG-009) | Todos cerrados |

@@ -1,0 +1,90 @@
+# Knowledge Debt (KD) — Registro del proyecto
+
+*Artifacto propuesto dentro de EDSE (ver skill, extensión propuesta). Este archivo registra los Knowledge Debts identificados en este proyecto.*
+
+## Definición operacional
+
+> **Knowledge Debt (KD)**: existe una pregunta de investigación válida (PI) cuyo experimento ya se ejecutó y produjo evidencia, pero esa evidencia es **insuficiente** para tomar una decisión. La insuficiencia genera una **nueva investigación** (SPEC futura).
+
+**Criterios estrictos de creación** — solo se registra un KD si cumple los cinco puntos:
+
+1. Existe una **PI explícita** (o pregunta de investigación formal).
+2. Existe un **experimento ejecutado** (no un TODO ni una idea).
+3. Existe **evidencia** recolectada del experimento.
+4. Esa evidencia es **insuficiente** para tomar una decisión (confianza < umbral, efecto no cuantificado, dominio no generalizado).
+5. La insuficiencia genera una **nueva investigación** (no una implementación).
+
+Si falta cualquiera de los cinco puntos, **no es KD** — es otra cosa:
+
+| No es KD | Es | Tratamiento |
+|----------|----|-------------|
+| Celdas `—` del mapa de trazabilidad | Documentation Debt | Registrarlas como deuda documental, no como KD |
+| Decisión sin enlazar a su fuente | Documentation Debt | Completar la cadena de trazabilidad |
+| Hallazgo que no requirió decisión | Finding (DOCUMENTED) | Cierre de hallazgo |
+| Feature deseada sin experimento | Requisito / Product Backlog | No se registra aquí |
+
+## Distinción entre deudas
+
+```
+Technical Debt
+        │
+        ├── afecta el software → implementación futura
+
+Documentation Debt
+        │
+        ├── afecta la documentación → trabajo documental futuro
+
+Knowledge Debt
+        │
+        └── afecta el conocimiento científico → nueva investigación / SPEC
+```
+
+## Registro
+
+### KD-001 — Trade-off estructural M-7 ↔ M-8/M-9
+
+- **PI de origen**: PI-019.
+- **Experimento**: SPEC-010, grid vial (7 estrategias × 10 instancias, 70 corridas).
+- **Evidencia actual**: H020, reporte `comparison_vial_20260802_004049.json` — todas las estrategias mejoran M-9 (−29–32%) y M-8, pero todas empeoran M-7 (−341% a −525%). Ninguna pasa CA-12.
+- **Insuficiencia**: SPEC-010 demuestra *que* el trade-off existe, pero **no responde** la pregunta de negocio: ¿existe una estrategia (o una función objetivo multi-criterio) capaz de mejorar simultáneamente balance temporal y costo vial? Ese espacio de soluciones no fue explorado.
+- **Acción futura**: investigación de funciones objetivo compuestas / restricción dura de balance. Candidata a SPEC-011B o SPEC posterior.
+- **Impacto**: Alta — el trade-off es la barrera para llevar la asignación automática a producción.
+- **Estado**: Abierta.
+
+### KD-002 — Acoplamiento estrategia-secuenciador no cuantificado
+
+- **PI de origen**: PI-019 (sub-pregunta emergente del análisis de resultados).
+- **Experimento**: SPEC-010, grid vial + análisis comparativo B2 vs B3 (technical-report §10.2).
+- **Evidencia actual**: B3-NearestNeighbor (geométrico) supera a B2-ClarkeWright (vial) en M-9 (568.45 vs 593.80 km). Hipótesis explicativa: el secuenciador neutro usa nearest-neighbor, la misma heurística de B3, lo que "pre-alinea" sus rutas con la medición.
+- **Insuficiencia**: la evidencia muestra *que* existe acoplamiento, pero **no cuantifica** cuánto explica la estrategia vs cuánto explica el secuenciador. No hay experimento que aísle los dos factores (e.g., medir B2 y B3 con un secuenciador optimizado).
+- **Acción futura**: experimento factorial estrategia × secuenciador. Se conecta directamente con SPEC-011 (ordenamiento intra-ruta): al cambiar el secuenciador, ¿cambia el ranking de estrategias?
+- **Impacto**: Media — condiciona la interpretación del ranking de SPEC-010 y la elección del secuenciador en SPEC-011.
+- **Estado**: Abierta.
+
+### KD-003 — Validación con benchmark real (más allá del sintético)
+
+- **PI de origen**: PI-015 (escala a 500) y PI-005 (datos reales de operación).
+- **Experimento**: SPEC-010, benchmark sintético determinista (D001/D016).
+- **Evidencia actual**: el harness funciona y produce resultados consistentes sobre datos modelados; T018 (matriz vial 300×300 con batch+caché).
+- **Insuficiencia**: los datos sintéticos modelan el dominio pero no demuestran que los resultados se mantienen con datos reales de una operación de última milla (asimetrías de demanda, zonas sin cobertura real, patrones temporales).
+- **Acción futura**: validación externa con datos reales (S4, BL-O medible) y/o otra ciudad (PI-013/PI-014). SPEC futura de validación.
+- **Impacto**: Media — la generalización a producción depende de esta evidencia.
+- **Estado**: Abierta.
+
+### KD-004 — Dominio Valparaíso (¿generaliza?)
+
+- **PI de origen**: PI-013, PI-014 (abiertas, investigación futura).
+- **Experimento**: SPEC-010, dominio único Gran Valparaíso (D021).
+- **Evidencia actual**: resultados sobre red vial de Valparaíso; infraestructura OSRM regional (D006).
+- **Insuficiencia**: el experimento responde "en Valparaíso…", no "¿generaliza a otras ciudades con distinta morfología vial (Santiago, ciudades planas)?".
+- **Acción futura**: re-ejecutar el harness con otro grafo OSRM. Es la validación externa geográfica.
+- **Impacto**: Media — la transferibilidad del resultado es una pregunta abierta explícita (PI-013/PI-014).
+- **Estado**: Abierta.
+
+## Estado de IDs
+
+| Tipo | Total | Pendientes |
+|------|-------|------------|
+| Knowledge Debt | 4 (KD-001–KD-004) | Todos abiertos (resuelven con nuevas SPECs) |
+
+*Los KD se cierran cuando la evidencia de una SPEC posterior los resuelve (patrón KD → nueva SPEC → Decisión).*
