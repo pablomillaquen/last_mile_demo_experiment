@@ -2,6 +2,35 @@
 
 *Índice centralizado de todos los IDs del proyecto (hallazgos, preguntas, decisiones, contribuciones) con sus fuentes y evidencia asociada.*
 
+## Mapa de Trazabilidad (PI → Experimento → Resultado → Hallazgo → Decisión → Cambio)
+
+Cadena completa de evidencia: cada pregunta responde a un experimento que produce un resultado, formalizado en un hallazgo, gobernado por una decisión y traducido en un cambio del sistema. Las cadenas de PI-013/014/015/018 están abiertas (investigación futura) y se omiten.
+
+| Pregunta | Experimento | Resultado | Hallazgo | Decisión | Cambio en el sistema |
+|----------|-------------|-----------|----------|----------|----------------------|
+| PI-019 | SPEC-010: grid vial (7 estrategias × 10 instancias, 70 corridas) | Ninguna estrategia supera CA-12; B3-NearestNeighbor mejor descriptivo (M-9=568.45 km, M-8=0.925); trade-off estructural M-7 ↔ M-8/M-9 | H020 | D020, D021, D025–D027 | Harness `AssignmentStrategy` + benchmark congelado; B3 candidato → SPEC-011 |
+| PI-020 | SPEC-010: M-12 por instancia (`comparison_vial_*.json`) | Seeds 102/103 proyección casi nula (< 75 m); seeds 105–110 media 1.0–1.8 km (máx. > 10 km); seed 101 media 2.2 km, P95 3.3 km | H018, H019 | D023 | Proyección única `/nearest` previa a la matriz vial (D023) + control M-12 |
+| PI-001 | SPEC-003: Evaluaciones 2,4,6 | Ruta más corta (B) no es la más equilibrada | H001 | D001 | Datasets sintéticos deterministas (motor de evaluación) |
+| PI-002 | SPEC-004: Exp001 | — | H004 | — | — |
+| PI-003 | SPEC-004: Exp001 | Evaluaciones 2–7 comparten métricas pese a variar parámetros | H003 | — | — |
+| PI-004 | SPEC-004: Exp001 | — | H004 | — | — |
+| PI-005 | SPEC-004: Exp001 | — | H006 | — | — (abierta) |
+| PI-006 | SPEC-006: Exp002 | — | H007 | D006 | Grafo vial Gran Valparaíso (OSRM regional) |
+| PI-007 | SPEC-006: Exp002 | — | H008 | D007 | DistanceService (Strategy Pattern geodésico/vial) |
+| PI-008 | SPEC-006: Exp002 | — | H009 | — | — |
+| PI-009 | SPEC-006: Exp002 | — | — | — | — |
+| PI-010 | SPEC-006: Exp002 | H001–H006 persisten con red vial | V001–V006 | D010 | Framework de revalidación (V-categoría) |
+| PI-011 | SPEC-006: Exp002 | — | H008, H009 | — | M006 TDI |
+| PI-012 | SPEC-006: Exp002 | Modo vial ~82s vs geodésico ~0.25s (330×) | H010 | — | Batch + caché de matrices viales (RNF-3) |
+| PI-015 | SPEC-006A | Eval vial 2.3MB route_legs (+2640%) | H011 | — | Escalabilidad de visualización vial |
+| PI-016 | SPEC-008: Split view | Modos geodésico/vial se demuestran en split | H012–H015 | D015–D018 | Split view como intervención experimental |
+| PI-017 | SPEC-008: validación visual | Aislar una ruta es la función más usada | H015–H017 | — | Controles de aislamiento |
+| PI-018 | SPEC-008: validación visual + SPEC-009 | Dirección no determinable → marcadores/flechas | H017 | D018, D019 | SPEC-009: dirección de recorrido en la visualización |
+
+**Nota de completitud**: las celdas `—` indican que la cadena no está documentada formalmente en ese punto (estado de la pregunta en investigación/abierta, o sin decisión registrada). El mapa se completa a medida que cada pregunta se cierra con su decisión (patrón de PI-019/PI-020).
+
+**Lectura**: el mapa conecta el conocimiento acumulado (hallazgos, decisiones) con los cambios concretos del sistema (especificaciones, código). Se actualiza al cerrar cada pregunta.
+
 ## Índice Central
 
 | ID | Tipo | Fuente | Evidencia |
