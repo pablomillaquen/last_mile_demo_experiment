@@ -171,14 +171,14 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 
 *Artifacto propuesto en EDSE. Definición, criterios estrictos de creación y distinción vs deuda documental: ver `research/knowledge-debt.md` y skill EDSE.*
 
-| ID | PI origen | Evidencia actual | Insuficiencia | Acción futura | Estado |
-|----|-----------|------------------|---------------|---------------|--------|
-| KD-001 | PI-019 | H020: todas mejoran M-9/M-8, todas empeoran M-7 | No responde si existe estrategia/función objetivo que mejore balance y costo simultáneamente | Investigación de funciones multi-objetivo / restricción dura de balance | Abierta |
-| KD-002 | PI-019 | B3 (geométrico) > B2 (vial) en M-9 | No cuantifica cuánto aporta la estrategia vs el secuenciador | Etapa 1: SPEC-011 (aisla efecto del ordenamiento sobre B3). Etapa 2 condicional: SPEC factorial asignación × secuenciador | Abierta |
-| KD-003 | PI-015, PI-005 | Harness válido sobre benchmark sintético | No demuestra resultados con datos reales de operación | Validación externa con datos reales / BL-O | Abierta |
-| KD-004 | PI-013, PI-014 | Resultados válidos en Gran Valparaíso | No responde si generaliza a otra morfología vial | Re-ejecutar harness con otro grafo OSRM | Abierta |
+| ID | PI origen | Estado | Evidencia | Insuficiencia | Próxima evidencia esperada |
+|----|-----------|--------|-----------|---------------|----------------------------|
+| KD-001 | PI-019 | Open | H020: todas mejoran M-9/M-8, todas empeoran M-7 | No responde si existe estrategia/función objetivo que mejore balance y costo simultáneamente | SPEC-011 / función multi-objetivo |
+| KD-002 | PI-019 | Open | B3 (geométrico) > B2 (vial) en M-9 | No cuantifica cuánto aporta la estrategia vs el secuenciador | SPEC-011 (reduce) → experimento factorial asignación × secuenciador |
+| KD-003 | PI-015, PI-005 | Open | Harness válido sobre benchmark sintético | No demuestra resultados con datos reales de operación | Datos reales / BL-O |
+| KD-004 | PI-013, PI-014 | Open | Resultados válidos en Gran Valparaíso | No responde si generaliza a otra morfología vial | Segundo dominio / otro grafo OSRM |
 
-**Nota**: las celdas `—` del Mapa de Trazabilidad (sección superior) son **deuda documental** (cadena no registrada formalmente), no Knowledge Debt. Para que un `—` sea KD deben cumplirse los cinco criterios estrictos (PI explícita + experimento ejecutado + evidencia + insuficiencia + nueva investigación). Registro de deuda documental: `research/knowledge-debt.md` §"No es KD".
+**Nota**: las celdas `—` del Mapa de Trazabilidad (sección superior) son **deuda documental** (cadena no registrada formalmente), no Knowledge Debt. Para que un `—` sea KD deben cumplirse los cinco criterios estrictos (PI explícita + experimento ejecutado + evidencia + insuficiencia + nueva investigación). Registro de deuda documental: `research/knowledge-debt.md` §"No es KD". Estados del ciclo de vida (Open / Reduced / Resolved / Refuted / Archived) y regla de revisión periódica: ver `research/knowledge-debt.md`.
 
 ## Estado de IDs
 
@@ -189,5 +189,5 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | Decisiones | 27 (D001–D027) | — |
 | Contribuciones | 5 (C001–C005) | — |
 | Validaciones | 6 (V001–V006) | — |
-| Knowledge Debt | 4 (KD-001–KD-004) | Todos abiertos (resuelven con nuevas SPECs) |
+| Knowledge Debt | 4 (KD-001–KD-004) | KD-001 Open, KD-002 Open, KD-003 Open, KD-004 Open |
 | Bugs | 9 (BUG-001—BUG-009) | Todos cerrados |

@@ -41,12 +41,12 @@
 
 Registro del estado de cada KD al cierre de H3/H4. Regla: solo se marca un KD como **comprobado** o **refutado** si la evidencia de este spec lo demuestra; en caso contrario se marca **no analizado** indicando el motivo. El estado se consigna en el documento técnico y en `evidence-matrix.md`.
 
-| KD | Estado esperado | Decisión de cierre (se completa en H3/H4) |
-|----|-----------------|-------------------------------------------|
-| KD-001 | Comprobar / reducir | ¿El ordenamiento mejora M-7 sin degradar M-9/M-8? |
-| KD-002 | Reducir (no eliminar) | ¿El ranking B3 cambia al variar el secuenciador? Factorial queda como SPEC condicional |
-| KD-003 | No analizado (benchmark sintético) | Motivo: requiere datos reales, fuera de alcance |
-| KD-004 | No analizado (dominio Valparaíso) | Motivo: requiere otro grafo OSRM, fuera de alcance |
+| KD | Estado esperado | Decisión de cierre (se completa en H3/H4) | Evidencia esperada | Próxima evidencia esperada |
+|----|-----------------|-------------------------------------------|--------------------|----------------------------|
+| KD-001 | Comprobar / reducir | ¿El ordenamiento mejora M-7 sin degradar M-9/M-8? | H021+, reporte ordenamiento | Función objetivo multi-criterio / SPEC posterior |
+| KD-002 | Reducir (no eliminar) | ¿El ranking B3 cambia al variar el secuenciador? Factorial queda como SPEC condicional | H021+, technical-report §análisis | Experimento factorial asignación × secuenciador |
+| KD-003 | No analizado | Motivo: requiere datos reales, fuera de alcance | — | Datos reales de operación (S4 / BL-O) |
+| KD-004 | No analizado | Motivo: requiere otro grafo OSRM, fuera de alcance | — | Segundo dominio / otro grafo OSRM |
 
 ## Estrategia de implementación
 
