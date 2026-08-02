@@ -2,6 +2,27 @@
 
 *Artifacto propuesto dentro de EDSE (ver skill, extensión propuesta). Este archivo registra los Knowledge Debts identificados en este proyecto.*
 
+## Naturaleza del artefacto
+
+```
+Knowledge Debt NO representa trabajo pendiente.
+
+Knowledge Debt representa conocimiento insuficiente
+demostrado mediante evidencia experimental.
+
+Su existencia no implica una falla del proyecto.
+
+Al contrario:
+
+su aparición indica que el proceso experimental produjo
+nuevas preguntas científicamente justificadas.
+
+Una Knowledge Debt sólo puede cerrarse mediante nueva
+evidencia obtenida en una SPEC posterior.
+```
+
+Este archivo no es una lista de pendientes: es el registro de las preguntas nuevas que la investigación produjo al alcanzar el límite de su evidencia. Cada KD documentado es señal de que el proceso experimental funcionó — descubrió incertidumbres genuinas en lugar de esconderlas.
+
 ## Definición operacional
 
 > **Knowledge Debt (KD)**: existe una pregunta de investigación válida (PI) cuyo experimento ya se ejecutó y produjo evidencia, pero esa evidencia es **insuficiente** para tomar una decisión. La insuficiencia genera una **nueva investigación** (SPEC futura).
@@ -57,7 +78,9 @@ Knowledge Debt
 - **Experimento**: SPEC-010, grid vial + análisis comparativo B2 vs B3 (technical-report §10.2).
 - **Evidencia actual**: B3-NearestNeighbor (geométrico) supera a B2-ClarkeWright (vial) en M-9 (568.45 vs 593.80 km). Hipótesis explicativa: el secuenciador neutro usa nearest-neighbor, la misma heurística de B3, lo que "pre-alinea" sus rutas con la medición.
 - **Insuficiencia**: la evidencia muestra *que* existe acoplamiento, pero **no cuantifica** cuánto explica la estrategia vs cuánto explica el secuenciador. No hay experimento que aísle los dos factores (e.g., medir B2 y B3 con un secuenciador optimizado).
-- **Acción futura**: experimento factorial estrategia × secuenciador. Se conecta directamente con SPEC-011 (ordenamiento intra-ruta): al cambiar el secuenciador, ¿cambia el ranking de estrategias?
+- **Acción futura (primera etapa)**: **SPEC-011** aborda parcialmente este KD al aislar el efecto del ordenamiento intra-ruta (2-opt/Or-opt/NN optimizado) sobre la estrategia seleccionada (B3). Esto responde si *reemplazar el secuenciador neutro* por heurísticas de optimización cambia el resultado — pero **no** responde si el ranking de asignaciones (A/B) cambia al variar el secuenciador.
+- **Acción futura (segunda etapa, condicional)**: si SPEC-011 muestra cambios relevantes, una **SPEC posterior (p.ej. SPEC-012)** debe ejecutar un diseño factorial **estrategia de asignación × secuenciador** (7×3 o superior, tabla factorial completa) para cuantificar el efecto de A, el efecto de B y la interacción A×B, cerrando completamente el KD.
+- **Trazabilidad**: SPEC-010 descubre la deuda → SPEC-011 reduce la incertidumbre → SPEC factorial (si es necesaria) elimina la deuda.
 - **Impacto**: Media — condiciona la interpretación del ranking de SPEC-010 y la elección del secuenciador en SPEC-011.
 - **Estado**: Abierta.
 

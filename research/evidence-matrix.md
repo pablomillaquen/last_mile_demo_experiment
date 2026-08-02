@@ -174,7 +174,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | ID | PI origen | Evidencia actual | Insuficiencia | Acción futura | Estado |
 |----|-----------|------------------|---------------|---------------|--------|
 | KD-001 | PI-019 | H020: todas mejoran M-9/M-8, todas empeoran M-7 | No responde si existe estrategia/función objetivo que mejore balance y costo simultáneamente | Investigación de funciones multi-objetivo / restricción dura de balance | Abierta |
-| KD-002 | PI-019 | B3 (geométrico) > B2 (vial) en M-9 | No cuantifica cuánto aporta la estrategia vs el secuenciador | Experimento factorial estrategia × secuenciador (conecta SPEC-011) | Abierta |
+| KD-002 | PI-019 | B3 (geométrico) > B2 (vial) en M-9 | No cuantifica cuánto aporta la estrategia vs el secuenciador | Etapa 1: SPEC-011 (aisla efecto del ordenamiento sobre B3). Etapa 2 condicional: SPEC factorial asignación × secuenciador | Abierta |
 | KD-003 | PI-015, PI-005 | Harness válido sobre benchmark sintético | No demuestra resultados con datos reales de operación | Validación externa con datos reales / BL-O | Abierta |
 | KD-004 | PI-013, PI-014 | Resultados válidos en Gran Valparaíso | No responde si generaliza a otra morfología vial | Re-ejecutar harness con otro grafo OSRM | Abierta |
 
