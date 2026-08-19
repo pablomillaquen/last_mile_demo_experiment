@@ -1,0 +1,242 @@
+# Diagramas de Arquitectura — PUB-004 / SPEC-010
+
+---
+
+## 1. Harness Experimental SPEC-010
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        ASSIGNMENT EXPERIMENT HARNESS                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌──────────────┐    ┌──────────────────┐    ┌────────────────────────┐   │
+│  │  BENCHMARK   │───▶│  ASSIGNMENT      │───▶│  NEUTRAL TOUR          │   │
+│  │  (FROZEN)    │    │  RUNNER          │    │  SEQUENCER (BL-S)      │   │
+│  │  10 inst.    │    │  (strategy ×     │    │  nearest-neighbor      │   │
+│  │  + 3 calib.  │    │   instance)      │    │  desde depósito        │   │
+│  │  SHA-256     │    │                  │    │  (subóptimo uniforme)  │   │
+│  └──────────────┘    └────────┬─────────┘    └───────────┬────────────┘   │
+│                               │                          │                │
+│              ┌────────────────┼────────────────┬─────────┘                │
+│              ▼                ▼                ▼                          │
+│  ┌──────────────────────────────────────────────────────────────────┐   │
+│  │                    ASSIGNMENT EVALUATOR                          │   │
+│  │  M-1..M-6 (SPEC-003)  │  M-7 CV tiempo  │  M-10 Compacidad      │   │
+│  │  M-7 Balance temporal  │  M-8 Factibilidad│  M-11 Tiempo cómputo │   │
+│  │  M-9 Costo vial tour   │  M-12 Proyección │  (matriz activa)     │   │
+│  └──────────────────────────────────────────────────────────────────┘   │
+│                               │                                          │
+│                               ▼                                          │
+│  ┌──────────────────────────────────────────────────────────────────┐   │
+│  │                  COMPARISON REPORTER                             │   │
+│  │  • Agregados por estrategia (media/mediana/desv)                │   │
+│  │  • Veredicto mecánico CA-12 (pre-registrado)                    │   │
+│  │  • Anclas: BL-T, BL-C, BL-S                                     │   │
+│  │  • Sensibilidad presupuesto (D026)                               │   │
+│  └──────────────────────────────────────────────────────────────────┘   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. Flujo de Datos: Proyección Vial Única (D023)
+
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│  BENCHMARK  │────▶│  ROAD       │────▶│  PROJECTED  │────▶│  BATCH ROAD │
+│  POINTS     │     │  PROJECTOR  │     │  POINTS     │     │  DISTANCE   │
+│  (original) │     │  /nearest   │     │  (1× cada   │     │  PROVIDER   │
+│             │     │  OSRM       │     │   punto)    │     │  (matriz    │
+│  lat/lng    │     │             │     │  road_proj. │     │   vial)     │
+└─────────────┘     └─────────────┘     └─────────────┘     └──────┬──────┘
+                                                                    │
+                              ┌─────────────────────────────────────┘
+                              ▼
+                    ┌─────────────────┐
+                    │  M-12 CONTROL   │
+                    │  CALIDAD        │
+                    │  (media, max,   │
+                    │   P95 proyección)│
+                    └─────────────────┘
+```
+
+**Clave**: Proyección única, previa, determinista. Elimina snapping implícito OSRM `table` que corrompe métricas (H018). M-12 fuera de CA-12.
+
+---
+
+## 3. Estrategias Evaluadas: Familias A y B
+
+```
+                    ┌─────────────────────┐
+                    │  7 ESTRATEGIAS      │
+                    │  × 10 INSTANCIAS    │
+                    │  = 70 CORRIDAS      │
+                    └──────────┬──────────┘
+                               │
+              ┌────────────────┴────────────────┐
+              ▼                                 ▼
+    ┌─────────────────────┐           ┌─────────────────────┐
+    │   FAMILIA A         │           │   FAMILIA B         │
+    │   PARTICIONADO      │           │   CONSTRUCCIÓN      │
+    │   (Clustering)      │           │   RUTAS (VRP)       │
+    ├─────────────────────┤           ├─────────────────────┤
+    │ A1: KMeans          │           │ B1: Sweep           │
+    │   - k=4, kmeans++   │           │   - Barrido angular │
+    │   - Sin balance cap │           │   - Desde depósito  │
+    │   - M-3=2.68 (mal)  │           │   - M-9=595 km      │
+    ├─────────────────────┤           ├─────────────────────┤
+    │ A2: Balanced KMeans │           │ B2: Clarke-Wright   │
+    │   - Igual + cap=0   │           │   - Savings paralelo│
+    │   - M-3=1.01 (bien) │           │   - M-9=594 km      │
+    │   - M-7=0.306       │           │   - M-8=0.875       │
+    └─────────────────────┘           ├─────────────────────┤
+                                      │ B3: Nearest Neighbor│
+                                      │   - Insert nearest  │
+                                      │     to last         │
+                                      │   - M-9=568 km ★    │
+                                      │   - M-8=0.925 ★     │
+                                      │   - M-3=1.011       │
+                                      └─────────────────────┘
+```
+
+**Hallazgo clave**: B3 (geométrico) supera a B2 (vial) en M-9 porque su heurística coincide con el secuenciador neutro BL-S (nearest-neighbor). Ver Sección 10.2 technical-report.
+
+---
+
+## 4. Trade-off Estructural: M-7 vs M-8/M-9
+
+```
+    MEJORAN                          EMPEORAN
+    ┌─────────────────┐              ┌─────────────────┐
+    │  M-9 Costo      │              │  M-7 Balance    │
+    │  (km tour)      │              │  Temporal (CV)  │
+    ├─────────────────┤              ├─────────────────┤
+    │ BL-T: 830 km    │              │ BL-T: 0.201     │
+    │ BL-C: 1078 km   │              │ BL-C: 0.058 ★   │
+    │ A1:  589 km     │◄── -31%      │ A1:  0.310      │◄── +54%
+    │ A2:  618 km     │◄── -26%      │ A2:  0.306      │◄── +52%
+    │ B1:  595 km     │◄── -28%      │ B1:  0.360      │◄── +79%
+    │ B2:  594 km     │◄── -29%      │ B2:  0.254      │◄── +26%
+    │ B3:  568 km ★   │◄── -32%      │ B3:  0.274      │◄── +36%
+    └─────────────────┘              └─────────────────┘
+              │                                │
+              │    TODAS mejoran costo         │    TODAS empeoran balance
+              │    y factibilidad              │    temporal
+              ▼                                ▼
+    ┌─────────────────────────────────────────────────────┐
+    │  CAUSA RAÍZ: Asignar para minimizar recorrido       │
+    │  concentra tiempo en pocas rutas.                   │
+    │  BL-C no optimiza tour → balance excepcional.       │
+    │  SPEC-010 mide trade-off; SPEC-011 debe resolverlo. │
+    └─────────────────────────────────────────────────────┘
+```
+
+---
+
+## 5. Acoplamiento Estrategia–Secuenciador (KD-002)
+
+```
+SPEC-010 (Actual)                          SPEC-011 (Planificado)
+┌─────────────────────────┐                ┌─────────────────────────┐
+│  ASIGNACIÓN B3          │                │  ASIGNACIÓN B3 (FIJA)   │
+│  nearest-to-last        │                │                         │
+└───────────┬─────────────┘                └───────────┬─────────────┘
+            │                                            │
+            ▼                                            ▼
+┌─────────────────────────┐                ┌─────────────────────────┐
+│  SECUENCIADOR NEUTRO    │                │  SECUENCIADOR OPTIMIZADO│
+│  (BL-S)                 │                │  (2-opt / Or-opt)       │
+│  nearest-neighbor       │                │                         │
+│  desde depósito         │                │  Reordena para minimizar│
+│                         │                │  tour SIN cambiar       │
+│  ★ MISMA HEURÍSTICA     │                │  asignación             │
+│    que B3 construye     │                │                         │
+└───────────┬─────────────┘                └───────────┬─────────────┘
+            │                                            │
+            ▼                                            ▼
+    M-9 = 568 km (mejor)                         ¿M-9 mejora más?
+    M-7 = 0.274 (peor)                           ¿M-7 mejora?
+                                             
+KD-002: ¿Cambia ranking B3 si variamos secuenciador?
+        Experimento factorial asignación × secuenciador = SPEC condicional
+```
+
+---
+
+## 6. Knowledge Debt Tracking (SPEC-011 H3/H4)
+
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│                    KD STATUS TRACKING (doc técnico v5)                     │
+├────────┬──────────────────────────────┬─────────────┬─────────────────────┤
+│ KD     │ Pregunta                     │ Estado Esp. │ Decisión Cierre     │
+├────────┼──────────────────────────────┼─────────────┼─────────────────────┤
+│ KD-001 │ ¿Ordenamiento mejora M-7    │ Comprobar/  │ H021+ reporte       │
+│        │ sin degradar M-9/M-8?       │ reducir     │ ordenamiento        │
+├────────┼──────────────────────────────┼─────────────┼─────────────────────┤
+│ KD-002 │ ¿Ranking B3 cambia al       │ Reducir     │ H021+ análisis      │
+│        │ variar secuenciador?        │ (parcial)   │ técnico §análisis   │
+├────────┼──────────────────────────────┼─────────────┼─────────────────────┤
+│ KD-003 │ Validación datos reales     │ No analizado│ —                   │
+│        │ (BL-O medible)              │ (fuera      │ Datos reales / S4   │
+│        │                             │  alcance)   │                     │
+├────────┼──────────────────────────────┼─────────────┼─────────────────────┤
+│ KD-004 │ Validación multi-ciudad     │ No analizado│ —                   │
+│        │ (otro grafo OSRM)           │ (fuera      │ 2do dominio         │
+│        │                             │  alcance)   │                     │
+└────────┴──────────────────────────────┴─────────────┴─────────────────────┘
+```
+
+---
+
+## 7. Progresión del Proyecto (Roadmap Visual)
+
+```
+SPEC-003  SIMULAR          ████████████  Baseline geodésico, métricas, anomalías
+SPEC-004  EXPERIMENTAR     ████████████  Experimento controlado 6 evaluaciones
+SPEC-005  PUBLICAR         ████████████  PUB-001, PUB-002, whitepaper plan
+SPEC-006  MODELAR          ████████████  OSRM red vial real, EXP-002
+SPEC-007  VISUALIZAR       ████████████  Mapa vial, toggle, BUG-002/003 fix
+SPEC-008  COMPARAR         ████████████  Split view, RoutePanel, aislamiento
+SPEC-009  COMPRENDER       ████████████  Marcadores, flechas, panel secuencia
+SPEC-010  EVALUAR          ████████████  Harness asignación, 7 estrategias, H0
+SPEC-011  OPTIMIZAR        ░░░░░░░░░░   2-opt/Or-opt sobre B3 (EN PLANIFICACIÓN)
+FUTURO    PREDECIR         ░░░░░░░░░░   ML predicción tiempos, integración productiva
+```
+
+**Leyenda**: ████ Completado/Cerrado | ░░░░ Planificado/En curso
+
+---
+
+## 8. Reproducibilidad: Comandos Verificados
+
+```bash
+# Entorno: PHP 8.2.31, Laravel 12.62.0, OSRM v5.27.1
+# Commit: b9d7d46 (SPEC-010 cierre H8)
+# Benchmark SHA-256: 3d66465f13c46f3a918ad7a6c2a7d4efb7ff750592e03998a3209db5a9802792
+
+# 1. Benchmark + verificación integridad
+php artisan experimental:benchmark
+php artisan baseline:verify        # 13 instancias OK, SHA-256 match
+
+# 2. Grid comparativo completo (70 corridas vial)
+php artisan experimental:run --strategy=all --mode=vial
+
+# 3. Reporte con veredicto mecánico CA-12
+php artisan experimental:report --mode=vial
+# → comparison_vial_20260802_004049.json (veredicto idéntico a cierre)
+
+# 4. Sensibilidad presupuesto (D026)
+php artisan experimental:sensitivity --mode=vial
+# → sensitivity_vial_*.json (rangos 360–720 min)
+
+# 5. Tests determinismo + preservación
+php artisan test
+# → 12 tests / 177 assertions ✅
+# → Tests usan sqlite :memory: (phpunit.xml force="true" + <server> + guard TestCase)
+```
+
+---
+
+*Diagramas y tablas para uso en `documento-tecnico-v4`, `portfolio.md`, presentaciones técnicas. Trazabilidad completa a `specs/010-assignment-strategies/`, `research/`, `backend/artifacts/benchmark/`.*
