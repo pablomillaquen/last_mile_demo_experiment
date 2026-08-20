@@ -290,3 +290,66 @@ export const experimentsApi = {
   reportPdfUrl: (id: number) => `${API_BASE_FILES}/experiments/${id}/report.pdf`,
   assetUrl: (id: number, filename: string) => `${API_BASE_FILES}/experiments/${id}/assets/${filename}`,
 };
+
+// --- Comparison Reports (SPEC-012) ---
+
+export interface MetricAggregate {
+  mean: number;
+  median: number;
+  stddev: number;
+}
+
+export interface StrategyData {
+  family: string;
+  n_instances: number;
+  aggregates: Record<string, MetricAggregate>;
+  by_instance: Record<string, Record<string, number>>;
+}
+
+export interface SelectionVerdict {
+  baseline: boolean;
+  improved_operational_metrics: number;
+  required_operational_metrics: number;
+  improvements: Record<string, number>;
+  consistency: Record<string, number>;
+  consistent_across_instances: boolean;
+  passes: boolean;
+}
+
+export interface ComparisonReportSummary {
+  filename: string;
+  schema: string | null;
+  distance_mode: string | null;
+  generated_at: string | null;
+  strategies_count: number;
+  strategies: string[];
+}
+
+export interface ComparisonReport {
+  filename: string;
+  schema: string | null;
+  generated_at: string | null;
+  distance_mode: string | null;
+  selection_criterion: {
+    threshold_percent: number;
+    required_operational_metrics: number;
+    consistency_percent: number;
+  } | null;
+  projection_evidence: Record<string, {
+    n_packages?: number;
+    mean_m?: number;
+    median_m?: number;
+    max_m?: number;
+    p95_m?: number;
+    projected_ratio?: number;
+  }>;
+  strategies: Record<string, StrategyData>;
+  selection_verdict: Record<string, SelectionVerdict>;
+  raw_url: string;
+}
+
+export const comparisonReportsApi = {
+  list: () => request<{ data: ComparisonReportSummary[] }>('/experimental/reports'),
+  get: (filename: string) => request<ComparisonReport>(`/experimental/reports/${filename}`),
+  rawUrl: (filename: string) => `${API_BASE_FILES}/experimental/reports/${filename}/raw`,
+};

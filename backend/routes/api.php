@@ -3,6 +3,7 @@
 use App\Http\Controllers\DocsController;
 use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\ExperimentController;
+use App\Http\Controllers\ExperimentalReportController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\RouteAssignmentController;
@@ -30,5 +31,9 @@ Route::get('/experiments/{id}/report.pdf', [ExperimentController::class, 'report
 Route::get('/experiments/{id}/assets/{filename}', [ExperimentController::class, 'asset'])->whereNumber('id');
 
 Route::get('/evaluations/{id}/pdf', [EvaluationController::class, 'pdf'])->whereNumber('id');
+
+Route::get('/experimental/reports', [ExperimentalReportController::class, 'index']);
+Route::get('/experimental/reports/{filename}', [ExperimentalReportController::class, 'show']);
+Route::get('/experimental/reports/{filename}/raw', [ExperimentalReportController::class, 'raw']);
 
 Route::get('/docs/{path}', [DocsController::class, 'show'])->where('path', '.*');
