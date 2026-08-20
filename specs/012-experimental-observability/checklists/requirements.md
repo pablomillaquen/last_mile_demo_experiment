@@ -34,6 +34,24 @@
 - [x] CHK-15: SPEC-011 referencia a SPEC-012 en su cierre (H4)
 - [x] CHK-16: El contrato de observabilidad es genérico (no específico de SPEC-010)
 
+## Validación visual D028 (2026-08-20)
+
+Revisión en browser del reporte `comparison_vial_20260802_004049.json` (H020):
+
+| Elemento | Estado | Evidencia |
+|---|---|---|
+| Qué experimento | ✓ | Filename, schema, fecha, distance_mode visibles |
+| Qué condiciones | ✓ | distance_mode: vial, 10 instancias (101-110), benchmark congelado |
+| Qué métodos | ✓ | 7 estrategias (BL-T, BL-C, B1-Sweep, A1-KMeans, A2-BalancedKMeans, B2-ClarkeWright, B3-NearestNeighbor) con familia y n |
+| Qué resultados | ✓ | Tabla M-7/M-8/M-9 (medias + por semilla), gráficos barras sincronizados con filtro |
+| Qué criterio | ✓ | CA-12: umbral ≥10%, 2 métricas operacionales, consistencia ≥70% |
+| Qué evidencia | ✓ | JSON crudo descargable, filtro por semilla muestra datos por instancia |
+| Veredicto | ✓ | "Ninguna estrategia supera CA-12" (H0 documentada), cards por estrategia con NO PASA |
+| Navegación | ✓ | ← Comparaciones, ← Experimentos, nav bar "Comparación" |
+| Consola | ✓ | Sin errores ni warnings |
+
+**Circuito D028 cerrado**: experimento → evidencia (JSON) → observación (frontend) → decisión (H020).
+
 ## Resumen
 
 | Sección | Checks | Estado |
