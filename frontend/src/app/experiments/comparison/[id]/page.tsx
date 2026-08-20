@@ -138,13 +138,16 @@ function StrategyTable({ strategies, verdicts, selectedSeed }: {
   );
 }
 
-function MetricBarChart({ strategies, metric }: {
+function MetricBarChart({ strategies, metric, selectedSeed }: {
   strategies: Record<string, StrategyData>;
   metric: string;
+  selectedSeed: string | null;
 }) {
   const data = Object.entries(strategies).map(([name, s]) => ({
     name,
-    value: s.aggregates[metric]?.mean ?? 0,
+    value: selectedSeed && s.by_instance[selectedSeed]
+      ? (s.by_instance[selectedSeed][metric] as number ?? 0)
+      : s.aggregates[metric]?.mean ?? 0,
   }));
 
   const maxVal = Math.max(...data.map((d) => d.value), 1);
@@ -264,9 +267,9 @@ export default function ComparisonDetailPage({ params }: { params: { id: string 
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <MetricBarChart strategies={report.strategies} metric="M-7" />
-            <MetricBarChart strategies={report.strategies} metric="M-8" />
-            <MetricBarChart strategies={report.strategies} metric="M-9" />
+            <MetricBarChart strategies={report.strategies} metric="M-7" selectedSeed={selectedSeed} />
+            <MetricBarChart strategies={report.strategies} metric="M-8" selectedSeed={selectedSeed} />
+            <MetricBarChart strategies={report.strategies} metric="M-9" selectedSeed={selectedSeed} />
           </div>
 
           <div className="mb-6">
