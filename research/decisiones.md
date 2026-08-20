@@ -581,3 +581,19 @@ donde `d` es la distancia de la **matriz activa** (vial si está disponible, geo
 **Impacto**: HYP-010-01 no se confirma en este dominio (H020). B3 es la mejor en M-9 y M-8 (media) y A2 la que menos reclama; la evidencia descriptiva deja a B3 como candidato natural a continuar en SPEC-011, sujeto a decisión en evidencia.
 
 **Fecha**: 2026-08-02
+
+## D028 — Observabilidad experimental
+
+**Decisión**: Todo experimento o evaluación ejecutado como parte de una SPEC y que produzca artefactos de evidencia debe disponer de una representación observable en el frontend, vinculada a dichos artefactos. La representación no implica necesariamente reproducir todo el análisis experimental; debe permitir al investigador inspeccionar los resultados esenciales, su contexto y la evidencia generada.
+
+**Contexto**: SPEC-010 produjo evidencia experimental rica (12 reportes comparativos JSON: 9 viales, 2 geodésicos, 1 de sensibilidad) con veredicto de selección CA-12, pero ninguno es observable desde el frontend. Las evaluaciones operacionales de SPEC-003/004 sí tienen representación visual completa. Esta asimetría revela que el sistema no tiene una infraestructura general de observabilidad experimental.
+
+**Contrato mínimo de observabilidad**: Un experimento observable debe poder responder como mínimo: (1) identidad, (2) pregunta/hipótesis, (3) benchmark/dataset, (4) condiciones experimentales, (5) métodos comparados, (6) métricas y direcciones, (7) resultados agregados, (8) criterio de evaluación, (9) veredicto, (10) evidencia que lo respalda.
+
+**Arquitectura**: Los artefactos experimentales (JSON congelados, D024) permanecen como fuente de verdad. Una capa de controller lee los JSONs del disco experimental y los expone mediante Resources que desacoplan el schema interno del frontend. El JSON crudo permanece accesible para inspección y trazabilidad.
+
+**Consecuencia para SPEC-011**: SPEC-011 no se considera experimentalmente cerrada (H4) hasta que sus resultados puedan ser inspeccionados mediante la infraestructura de observabilidad definida por SPEC-012.
+
+**Impacto**: Convierte la observabilidad en parte de la trazabilidad experimental, no en una mejora de UX. Establece que el investigador debe poder inspeccionar visualmente la evidencia que sustenta una afirmación experimental. Cualquier nueva SPEC que produzca evidencia comparable hereda esta capacidad.
+
+**Fecha**: 2026-08-20

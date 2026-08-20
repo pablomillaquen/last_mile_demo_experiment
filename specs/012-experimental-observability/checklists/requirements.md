@@ -1,0 +1,47 @@
+# SPEC-012 — Observabilidad Experimental · Checklist
+
+## Contenido
+
+- [x] CHK-01: D028 está registrada con la redacción revisada (research/decisiones.md)
+- [x] CHK-02: El contrato de observabilidad define los 10 campos mínimos (spec.md)
+- [x] CHK-03: El objetivo declara infraestructura transversal, no pantalla específica
+
+## Integridad experimental
+
+- [x] CHK-04: La fuente de datos es el disco experimental (no BD), coherente con D024
+- [x] CHK-05: El Resource desacopla el schema interno del frontend
+- [x] CHK-06: El endpoint `/raw` está disponible para inspección y trazabilidad
+
+## Artefactos
+
+- [x] CHK-07: Se documentaron los 12 reportes existentes (9 vial, 2 geodésico, 1 sensibilidad)
+- [x] CHK-08: El reporte más reciente está identificado (`comparison_vial_20260802_004049.json`)
+
+## Trazabilidad
+
+- [x] CHK-09: Cada CA tiene un mecanismo de verificación definido (CA-1..CA-8)
+- [x] CHK-10: Cada tarea está vinculada a al menos un CA
+- [x] CHK-11: Las dependencias con D024, D028, SPEC-010 y SPEC-011 están documentadas
+
+## Frontend
+
+- [x] CHK-12: recharts es la librería de gráficos seleccionada (compatible con Next.js 14)
+- [x] CHK-13: La navegación extiende `/experiments` coherentemente
+- [x] CHK-14: El alcance visual es dashboard comparativo (no corrida individual con mapa)
+
+## Dependencias
+
+- [x] CHK-15: SPEC-011 referencia a SPEC-012 en su cierre (H4)
+- [x] CHK-16: El contrato de observabilidad es genérico (no específico de SPEC-010)
+
+## Resumen
+
+| Sección | Checks | Estado |
+|---|---|---|
+| Contenido | 3/3 | Todos aprobados |
+| Integridad experimental | 3/3 | Todos aprobados |
+| Artefactos | 2/2 | Todos aprobados |
+| Trazabilidad | 3/3 | Todos aprobados |
+| Frontend | 3/3 | Todos aprobados |
+| Dependencias | 2/2 | Todos aprobados |
+| **Total** | **16/16** | **Todos aprobados** |

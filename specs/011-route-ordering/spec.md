@@ -74,7 +74,7 @@ Reutiliza M-7, M-8, M-9 (operacionales), M-10 (compacidad, D022a) y M-11 (tiempo
 - H1: contrato de secuenciador optimizado + primeros métodos (2-opt, Or-opt).
 - H2: comparación completa + reporte.
 - H3: análisis y evidencia (hallazgos H021+, decisiones, evidence-matrix) — incluye evaluar el estado de los KD contra los resultados del experimento.
-- H4: cierre — documento técnico (con sección de seguimiento de KD), integración de secuencia (SPEC-009), actualización de AGENTS.md, actualización del roadmap experimental y registro del estado de los KD abiertos.
+- H4: cierre — documento técnico (con sección de seguimiento de KD), integración de secuencia (SPEC-009), actualización de AGENTS.md, actualización del roadmap experimental y registro del estado de los KD abiertos. **La SPEC-011 no se cierra hasta que sus resultados sean observables mediante SPEC-012 (D028).**
 
 ## 9. Preguntas abiertas heredadas (seguimiento de Knowledge Debt)
 
@@ -91,4 +91,4 @@ Este experimento **reduce, pero no elimina**, las siguientes preguntas (detalle 
 
 ## 10. Estado
 
-Draft actualizado (2026-08-02). Ajustes por revisión del asistente (no amarrar el objetivo a B3 como ganador, hipótesis con VI/controladas explícitas, amenaza validez interna, regla de evolución, baseline BL-S, D022a heredada, seguimiento de KD). Pendiente de planificación detallada (plan.md) y checklist.
+Draft actualizado (2026-08-20). Ajustes por revisión del asistente (no amarrar el objetivo a B3 como ganador, hipótesis con VI/controladas explícitas, amenaza validez interna, regla de evolución, baseline BL-S, D022a heredada, seguimiento de KD). Dependencia de SPEC-012 para cierre (H4, D028). Pendiente de planificación detallada (plan.md) y checklist.

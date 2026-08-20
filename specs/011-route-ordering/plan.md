@@ -96,9 +96,11 @@ Registro del estado de cada KD al cierre de H3/H4. Regla: solo se marca un KD co
 - **Sección de seguimiento de KD** en el documento técnico: estado de cada KD-001–KD-004 (comprobado / refutado / no analizado + motivo) y actualización en evidence-matrix.
 - Actualización de evidence-matrix.
 - Documento técnico de cierre.
+- **Resultados observables mediante SPEC-012** (D028): el cierre (H4) no se completa hasta que los resultados del experimento sean inspeccionables desde el frontend.
 
 ## Referencias
 
 - SPEC-010: spec.md, plan.md, technical-report.md, tasks.md, research.md, checklists/requirements.md.
-- research/hallazgos.md (H018–H020), research/decisiones.md (D020–D027), research/evidence-matrix.md, research/knowledge-debt.md (KD-001–KD-004).
+- SPEC-012: observabilidad experimental (D028) — condición de cierre para H4.
+- research/hallazgos.md (H018–H020), research/decisiones.md (D020–D028), research/evidence-matrix.md, research/knowledge-debt.md (KD-001–KD-004).
 - SPEC-009 (visualización de secuencia intra-ruta).
