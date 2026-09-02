@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Pipeline Experimental de Investigación",
+    "output": "diagrams/experimental-pipeline/experimental-pipeline.html",
+    "viewBox": [1080, 720],
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "experimento", "label": "Experimento", "focus": ["spec", "harness", "corridas", "reports"], "note": "Del diseño pre-registrado a la evidencia." },
+      { "id": "observacion", "label": "Observación", "focus": ["reports", "controller", "resource", "dashboard"], "note": "Infraestructura D028." },
+      { "id": "decision", "label": "Decisión", "focus": ["charts", "hallazgo", "spec011"], "note": "Inspección que cierra con hallazgo." }
+    ]
+  },
+  "stages": [
+    { "label": "Diseño y ejecución" },
+    { "label": "Evidencia" },
+    { "label": "Observación" },
+    { "label": "Frontend" },
+    { "label": "Decisión" }
+  ],
+  "nodes": [
+    { "id": "spec", "type": "database", "label": "SPEC-010", "sublabel": "diseño + criterio", "stage": 0, "row": 0, "tag": "D025" },
+    { "id": "harness", "type": "backend", "label": "Harness", "sublabel": "13 inst. SHA-256", "stage": 0, "row": 1, "tag": "D024" },
+    { "id": "corridas", "type": "backend", "label": "70 corridas", "sublabel": "M-1..M-12", "stage": 0, "row": 2, "tag": "10×7" },
+    { "id": "reports", "type": "database", "label": "Artifactos", "sublabel": "12 JSON", "stage": 1, "row": 0, "tag": "D024" },
+    { "id": "controller", "type": "backend", "label": "Controller", "sublabel": "index/show/raw", "stage": 2, "row": 0, "tag": "SPEC-012" },
+    { "id": "resource", "type": "backend", "label": "Resource", "sublabel": "schema", "stage": 2, "row": 1, "tag": "10 campos" },
+    { "id": "dashboard", "type": "frontend", "label": "Dashboard", "sublabel": "/experiments", "stage": 3, "row": 0, "tag": "recharts" },
+    { "id": "charts", "type": "frontend", "label": "Análisis", "sublabel": "tabla/graf", "stage": 3, "row": 1, "tag": "CA-12" },
+    { "id": "hallazgo", "type": "external", "label": "H020", "sublabel": "no pasa", "stage": 4, "row": 0, "tag": "B3" },
+    { "id": "spec011", "type": "external", "label": "SPEC-011", "sublabel": "ordenamiento", "stage": 4, "row": 1, "tag": "KD" }
+  ],
+  "flows": [
+    { "from": "spec", "to": "harness", "label": "diseño", "classification": "pre-reg", "labelAt": [100, 200], "variant": "emphasis" },
+    { "from": "harness", "to": "corridas", "label": "ejecución", "classification": "benchmark", "labelAt": [100, 314], "variant": "emphasis" },
+    { "from": "corridas", "to": "reports", "label": "métricas", "classification": "viario", "variant": "emphasis" },
+    { "from": "reports", "to": "controller", "label": "disco", "classification": "D024", "variant": "emphasis" },
+    { "from": "controller", "to": "resource", "label": "tipado", "classification": "JSON", "labelAt": [530, 200], "variant": "default" },
+    { "from": "resource", "to": "dashboard", "label": "10 campos", "classification": "normalizado", "variant": "emphasis" },
+    { "from": "dashboard", "to": "charts", "label": "interactivo", "classification": "semilla", "labelAt": [745, 200], "variant": "default" },
+    { "from": "charts", "to": "hallazgo", "label": "inspección", "classification": "D028", "labelAt": [827, 200], "variant": "emphasis" },
+    { "from": "hallazgo", "to": "spec011", "label": "heredado", "classification": "KD", "labelAt": [960, 200], "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Evidencia", "items": ["Benchmark SHA-256", "Diseño pre-registrado", "CA-12 mecánico"] },
+    { "dot": "violet", "title": "Observabilidad", "items": ["D028: todo observable", "Contrato 10 campos", "SPEC-012 transversa"] },
+    { "dot": "amber", "title": "Preguntas", "items": ["KD-001..004", "SPEC-011: ordenamiento", "Pipeline reutilizable"] }
+  ]
+}

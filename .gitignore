@@ -25,3 +25,4 @@ pgdata/
 # Logs
 *.log
 backups/
+backups/

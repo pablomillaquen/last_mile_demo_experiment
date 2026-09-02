@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitectura del Sistema",
+    "output": "diagrams/system-architecture/system-architecture.html",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "request-path", "label": "Request path", "focus": ["user", "frontend", "api", "db", "osrm"], "note": "Ruta principal: usuario → frontend → API → datos." },
+      { "id": "observability", "label": "Observabilidad", "focus": ["api", "reports_disk", "frontend"], "note": "D024: artefactos fuera de la BD, D028: todo observable." },
+      { "id": "tiles-and-routing", "label": "Mapas y ruteo", "focus": ["frontend", "osm", "api", "osrm"], "note": "Leaflet consume tiles de OSM; API consulta OSRM para distancia vial." }
+    ]
+  },
+  "components": [
+    { "id": "user", "type": "external", "label": "Investigador", "sublabel": "Browser", "pos": [40, 60], "size": [120, 60] },
+    { "id": "frontend", "type": "frontend", "label": "Frontend", "sublabel": "Next.js 14 :3000", "pos": [220, 200], "size": [160, 64], "tag": "TypeScript" },
+    { "id": "api", "type": "backend", "label": "API", "sublabel": "Laravel 12 :8000", "pos": [440, 200], "size": [160, 64], "tag": "PHP 8.2" },
+    { "id": "db", "type": "database", "label": "PostgreSQL 16", "sublabel": ":5432", "pos": [660, 60], "size": [160, 60], "tag": "estado mutable" },
+    { "id": "osrm", "type": "backend", "label": "OSRM", "sublabel": "ruteo :5001", "pos": [440, 380], "size": [160, 60], "tag": "vial" },
+    { "id": "reports_disk", "type": "database", "label": "reports/", "sublabel": "JSON · D024", "pos": [660, 380], "size": [160, 60], "tag": "12 artefactos" },
+    { "id": "osm", "type": "external", "label": "OSM tiles", "sublabel": "tile.openstreetmap", "pos": [40, 380], "size": [120, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Docker Compose stack", "wraps": ["frontend", "api", "db", "osrm", "reports_disk"] }
+  ],
+  "connections": [
+    { "id": "u-fe", "from": "user", "to": "frontend", "label": "HTTPS :3000", "fromSide": "bottom", "toSide": "top" },
+    { "id": "fe-api", "from": "frontend", "to": "api", "label": "HTTP /api" },
+    { "id": "api-db", "from": "api", "to": "db", "label": "SQL :5432", "fromSide": "top", "toSide": "bottom" },
+    { "id": "fe-osm", "from": "frontend", "to": "osm", "label": "tiles", "fromSide": "left", "toSide": "right", "via": [[180, 232], [180, 410]] },
+    { "id": "api-osrm", "from": "api", "to": "osrm", "label": "ruteo vial", "labelDy": 24 },
+    { "id": "api-reports", "from": "api", "to": "reports_disk", "label": "disco" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Stack", "items": ["Laravel 12 + NextJS 14", "PostgreSQL 16 + OSRM v5.27", "Orquestado en Docker Compose"] },
+    { "dot": "emerald", "title": "D024 · Artefactos", "items": ["reports/ como fuente de verdad", "12 reportes JSON congelados", "tests jamás tocan BD principal"] },
+    { "dot": "violet", "title": "D028 · Observabilidad", "items": ["API expone /api/experimental", "Frontend: /experiments/comparison", "Inspección visual cerrando el circuito"] }
+  ]
+}
