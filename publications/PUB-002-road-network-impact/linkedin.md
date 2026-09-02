@@ -9,23 +9,51 @@ word_count: 0
 target_audience: "general"
 ---
 
-¿Sabías que planificar rutas de reparto con distancia en línea recta puede subestimar los costos reales en más de un 50%?
+# 54,3% más: cuando el mapa deja de parecerse a la carretera
 
-Evaluamos 150 entregas en 5 rutas de Valparaíso usando dos modelos de distancia en exactamente las mismas condiciones:
+¿Puede una ruta de reparto recorrer **más de un 50% de lo que dice el mapa**?
 
-• Geodésico (línea recta): 339 km
-• Vial real (OSRM/OpenStreetMap): 523 km
+En nuestro experimento de última milla en Valparaíso encontramos que sí.
 
-Diferencia: 184 km adicionales por operación diaria. +54.3%.
+Hasta ese momento estábamos usando una forma muy sencilla de medir las distancias: calcular cuánto separaba en línea recta un punto de otro.
 
-Pero lo más revelador no fue el promedio. Al desglosar por ruta, descubrimos que una de ellas —la que cruza la bahía de Valparaíso— duplica su distancia al usar la red vial real: 73 km contra 36 km en línea recta. Factor 2.00×.
+Tiene sentido para comenzar. Es rápido, sencillo y permite experimentar.
 
-Y el 100% de las rutas analizadas presentan distorsión territorial anormal. Ninguna escapa del efecto de la red vial.
+Pero apareció una pregunta inevitable:
 
-Las conclusiones cualitativas sobre balance y asignación de entregas se mantienen —la estructura del problema logístico no cambia con el modelo de distancia. Lo que cambia es la magnitud del esfuerzo operacional real.
+**¿Qué pasa cuando hacemos que el vehículo siga las calles reales?**
 
-¿Tu operación logística usa distancia geodésica o vial? Los números sugieren que la diferencia importa más de lo que solemos asumir.
+Construimos una segunda versión del experimento utilizando la red vial de Valparaíso y volvimos a evaluar exactamente las mismas entregas y rutas.
 
-Artículo completo: publications/PUB-002-road-network-impact/portfolio.md
+El resultado:
 
-#Logística #ÚltimaMilla #OSRM #OpenStreetMap #DataDriven #OptimizaciónLogística
+📍 Distancia en línea recta: **339 km**
+🚚 Distancia por carretera: **523 km**
+
+Eso representa **184 km adicionales**, un **54,3% más**.
+
+Pero el promedio escondía algo todavía más interesante.
+
+Una de las rutas pasó de **36 km a 73 km**.
+
+¿Por qué?
+
+Porque una cosa es medir la distancia entre dos puntos sobre un mapa y otra muy distinta es recorrerlos en una ciudad como Valparaíso.
+
+La geografía importa.
+
+Los cerros, las calles disponibles, los puentes y la forma de la ciudad pueden convertir una distancia aparentemente corta en un recorrido mucho más largo.
+
+Y esto nos llevó a una conclusión importante:
+
+**Antes de intentar optimizar una ruta, tenemos que asegurarnos de que estamos midiendo correctamente lo que queremos optimizar.**
+
+Lo interesante es que algunos de los problemas que habíamos encontrado en el experimento anterior seguían apareciendo. El cambio de modelo no borró esos hallazgos; nos permitió entender mejor su magnitud.
+
+Ahora tenemos una nueva pregunta:
+
+👉 ¿Qué ocurre cuando podemos ver, sobre un mapa, la diferencia entre la ruta que parece corta y la ruta que realmente debe recorrer un vehículo?
+
+Ese será el siguiente paso del experimento.
+
+#ÚltimaMilla #Logística #Optimización #DataDriven #SoftwareEngineering #Valparaíso

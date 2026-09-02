@@ -9,43 +9,71 @@ word_count: 0
 target_audience: "executive"
 ---
 
-## Problema
+## Objetivo
 
-La mayoría de los sistemas de planificación logística utilizan distancia geodésica (línea recta entre puntos) para estimar recorridos operacionales. Este método, aunque rápido y simple, contiene un supuesto no verificado: que la diferencia con la distancia real por carretera es marginal y no afecta las decisiones operacionales.
+La segunda etapa del experimento de última milla buscó comprobar qué cambia cuando las rutas dejan de evaluarse utilizando únicamente la distancia geográfica entre puntos y comienzan a medirse sobre la red vial real.
 
-Este estudio somete ese supuesto a prueba empírica, reemplazando la distancia geodésica por distancia calculada sobre una red vial real (OpenStreetMap + OSRM) en un sistema de evaluación de rutas de última milla.
+La pregunta era simple:
 
-## Hipótesis
+**¿Cuánto puede diferir una distancia calculada sobre el mapa de la distancia que realmente debe recorrer un vehículo?**
 
-Las distancias viales reales son sistemáticamente mayores que las geodésicas, y la magnitud de la diferencia varía significativamente según la ubicación geográfica de cada ruta.
+## Qué hicimos
 
-## Metodología
+Se incorporó una red vial basada en OpenStreetMap y un motor de cálculo de rutas (OSRM) al sistema experimental.
 
-Se integró OSRM como servicio de ruteo sobre OpenStreetMap. Se ejecutaron 12 evaluaciones (6 pares geodésico/vial) sobre un dataset de 150 entregas en 5 rutas de Valparaíso, variando únicamente el modo de distancia para aislar su efecto.
+Luego se volvieron a evaluar las mismas entregas y rutas utilizadas en el escenario anterior, manteniendo las condiciones del experimento y modificando únicamente el modelo de distancia.
 
-## Resultados Clave
+Esto permitió comparar directamente ambos enfoques.
 
-- **Diferencia total**: 523 km viales vs 339 km geodésicos (+184 km, +54.3%).
-- **184 km adicionales por operación diaria** que no estaban siendo considerados.
-- **Factor de desvío no uniforme**: varía entre 1.38× y 2.00× por ruta.
-- **Ruta D (cruce de bahía) duplica su distancia**: 73 km viales vs 36 km geodésicos.
-- **100% de las rutas afectadas**: ninguna ruta en Valparaíso tiene una representación geodésica precisa.
-- **Hallazgos previos validados**: las conclusiones cualitativas del estudio baseline (balance, anomalías, clusters) se mantienen en modo vial.
+## Resultados principales
 
-## Impacto Operacional
+El cambio produjo una diferencia significativa:
 
-- **57,400 km adicionales por año** (6 días/semana) — equivalente a 1.4 vueltas al mundo.
-- **3 a 4 horas de conducción extra por día** no presupuestadas.
-- **Incremento directo** en combustible, desgaste de vehículos, emisiones y tiempo operativo.
-- **Planificación basada en geodésico** subestima sistemáticamente los costos reales.
+* **339 km** utilizando distancia geográfica.
+* **523 km** utilizando distancia vial.
+* **184 km de diferencia**, equivalente a un **54,3% más**.
 
-## Conclusiones
+La diferencia tampoco fue uniforme entre las rutas.
 
-1. El modelo geodésico subestima sistemáticamente el esfuerzo operacional real. Para planificación operativa se recomienda usar distancia vial.
-2. No existe un factor de corrección único: el desvío varía por ruta según su geografía.
-3. Los hallazgos cualitativos del proyecto son robustos al cambio de modelo de distancia.
-4. El modo geodésico sigue siendo útil para prototipado rápido por su ventaja computacional.
+El incremento observado estuvo entre **1,38× y 2,00×**. La Ruta D fue el caso más extremo, pasando de **36 km a 73 km** cuando se consideró la red vial.
 
-## Próximos Pasos
+Esto permitió comprobar que un único factor de corrección no representa adecuadamente todas las rutas: el efecto depende de la geografía específica de cada recorrido.
 
-Las fases siguientes desarrollarán herramientas de visualización comparativa (SPEC-008) que permitan a cualquier analista explorar estas diferencias sin necesidad de ejecutar experimentos complejos, y una nueva publicación (PUB-003) centrada en la comparación visual de modelos de distancia.
+## Qué aprendimos
+
+El experimento produjo tres conclusiones principales.
+
+**1. La representación del problema importa.**
+
+Una distancia geográfica es útil para construir rápidamente un modelo, pero no representa necesariamente el recorrido que debe realizar un vehículo.
+
+**2. El efecto de la geografía no es uniforme.**
+
+La diferencia entre ambas mediciones cambia según la ubicación y las características de cada ruta. En una ciudad con una geografía compleja como Valparaíso, esta diferencia puede ser especialmente relevante.
+
+**3. Los hallazgos anteriores fueron robustos.**
+
+Los principales patrones cualitativos observados en la etapa anterior continuaron apareciendo al utilizar distancia vial. El cambio de modelo modificó principalmente la magnitud del esfuerzo estimado, no la existencia de los problemas identificados.
+
+## Un segundo aprendizaje: precisión y rendimiento
+
+El modelo vial aporta una representación más cercana a la operación real, pero tiene un costo computacional considerablemente mayor.
+
+Por ello, el experimento no terminó concluyendo que un modelo debía reemplazar completamente al otro.
+
+En cambio, permitió identificar dos usos diferentes:
+
+* **Distancia geográfica:** adecuada para exploración, prototipado y evaluaciones rápidas.
+* **Distancia vial:** preferible cuando se necesita estimar el esfuerzo operacional de una ruta real.
+
+Esta distinción será importante para las siguientes etapas del sistema.
+
+## Próximo paso
+
+La siguiente fase del proyecto busca trasladar estos resultados desde las tablas hacia una representación visual.
+
+La idea es poder observar, sobre el mapa, la diferencia entre la ruta que parece corta cuando medimos entre puntos y la ruta que realmente debe recorrer un vehículo.
+
+El objetivo ya no es solamente obtener un número.
+
+Es poder **ver dónde y por qué aparece la diferencia**.

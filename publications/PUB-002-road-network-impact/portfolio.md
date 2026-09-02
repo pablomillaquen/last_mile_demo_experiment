@@ -9,77 +9,194 @@ word_count: 0
 target_audience: "non-technical"
 ---
 
-## El Mapa no es el Territorio
+## El problema de medir una ciudad con una regla
 
-Cada mañana, cientos de camiones de reparto salen de los centros de distribución con una ruta planificada. Esa ruta fue diseñada usando un mapa digital donde las distancias se miden en línea recta: desde el punto A hasta el punto B, como si las calles no existieran, como si los cerros no estuvieran, como si el tiempo de conducción fuera irrelevante.
+Imagina dos puntos sobre un mapa.
 
-La mayoría de los sistemas logísticos del mundo funcionan así. Usan distancia geodésica —la distancia entre dos puntos en un mapa— porque es rápida de calcular, porque siempre ha sido la forma estándar y sobre todo porque se asume que "la diferencia con la distancia real es pequeña". Esa suposición es el centro de este estudio.
+Están a 5 kilómetros de distancia.
 
-Decidimos medir exactamente qué tan grande es esa diferencia. No en teoría, sino con datos reales de una operación logística en Valparaíso.
+Parece sencillo: para ir desde uno hasta el otro hay que recorrer 5 kilómetros.
 
-## Lo que Descubrimos: 184 Kilómetros Invisibles
+Pero un vehículo no puede viajar siguiendo una línea dibujada sobre el mapa.
 
-Construimos un sistema que reemplaza las distancias geodésicas por distancias reales calculadas sobre OpenStreetMap usando OSRM (Open Source Routing Machine). Luego ejecutamos el mismo conjunto de 150 entregas en 5 rutas de Valparaíso dos veces: una con distancia geodésica y otra con distancia vial real. Todo lo demás permaneció idéntico: las mismas entregas, las mismas rutas, los mismos parámetros. Solo cambió la forma de medir la distancia entre un punto y otro.
+Tiene que seguir calles.
 
-El resultado fue revelador:
+Y si hay un cerro, una bahía, un río, un puente o una carretera que obliga a dar un rodeo, esos 5 kilómetros pueden convertirse en muchos más.
 
-- **Distancia geodésica total**: 339 kilómetros.
-- **Distancia vial real total**: 523 kilómetros.
-- **Diferencia**: 184 kilómetros adicionales. Un **54.3% más**.
+Ese fue el siguiente problema que decidimos investigar en nuestro experimento de optimización de rutas de última milla en Valparaíso.
 
-Una operación logística que creía recorrer 339 kilómetros diarios está recorriendo en realidad 523 kilómetros. Cada día.
+En la primera etapa habíamos utilizado distancias geográficas, es decir, la distancia entre dos coordenadas. Era una simplificación razonable para comenzar: permitía construir y evaluar el sistema rápidamente.
 
-Ciento ochenta y cuatro kilómetros pueden sonar abstractos, pero tienen consecuencias muy concretas. Son aproximadamente 3 a 4 horas de conducción adicionales por jornada que ningún planificador había considerado. Son 57,400 kilómetros extras al año —equivalente a darle la vuelta al mundo una vez y media— en combustible, desgaste de vehículos, emisiones y tiempo operativo que no aparecen en ningún informe cuando se planifica con distancia geodésica.
+Pero una simplificación también puede esconder algo.
 
-## La Geografía como Variable Oculta
+Así que decidimos comprobar cuánto.
 
-Lo más interesante no fue el promedio general, sino lo que descubrimos al analizar cada ruta individualmente. El impacto de la red vial no es uniforme: varía dramáticamente según la ubicación geográfica de cada ruta.
+## Dos formas de medir la misma ruta
 
-| Ruta | Geodésico | Vial | Diferencia | Factor |
-|------|:---------:|:----:|:----------:|:------:|
-| Ruta A | 38 km | 54 km | +16 km | 1.42× |
-| Ruta B | 91 km | 126 km | +35 km | 1.38× |
-| Ruta C | 107 km | 176 km | +69 km | 1.64× |
-| Ruta D | 36 km | 73 km | +37 km | **2.00×** |
-| Ruta E | 66 km | 94 km | +28 km | 1.42× |
+Tomamos el mismo escenario utilizado en el experimento anterior:
 
-La Ruta D duplica su distancia al usar la red vial real: 73 kilómetros contra solo 36 kilómetros en línea recta. La razón es simple pero poderosa: la Ruta D cruza la bahía de Valparaíso. En línea recta, la bahía tiene unos 23 kilómetros de ancho. Por carretera, hay que rodearla completamente: casi 58 kilómetros. No hay atajo. No hay optimización que sortee la geografía.
+* 150 entregas.
+* 5 rutas.
+* Las mismas ubicaciones.
+* Las mismas asignaciones.
+* Los mismos parámetros.
 
-Este hallazgo cambia completamente la forma de entender el problema. No se trata de un ajuste marginal que pueda corregirse con un factor multiplicativo único. Cada ruta tiene su propia geografía, su propia topografía, sus propias restricciones viales. Una ruta urbana en el plan de Valparaíso tiene un factor de desvío de 1.38×. Una ruta que cruza la bahía tiene un factor de 2.00×. Usar un factor promedio de 1.54× para ambas estaría sobreestimando el esfuerzo de una y subestimando el de la otra.
+Y ejecutamos nuevamente las evaluaciones.
 
-## La Estructura del Problema: Territorial Distortion Index
+Esta vez incorporamos la red vial real de la ciudad mediante OpenStreetMap y OSRM.
 
-Para cuantificar esta heterogeneidad, desarrollamos una métrica que llamamos Territorial Distortion Index (TDI). El TDI clasifica cada ruta según cuánto se desvía su distancia vial respecto a la geodésica, en cuatro niveles:
+En términos simples, el sistema dejó de preguntar:
 
-- **Normal** (≤1.2×): la red vial no afecta significativamente.
-- **Elevada** (≤1.5×): la red vial incrementa la distancia de forma moderada.
-- **Alta** (≤2.0×): el incremento es sustancial y debe considerarse.
-- **Crítica** (>2.0×): la distancia geodésica es fundamentalmente incorrecta.
+> "¿Qué tan lejos están estos dos puntos?"
 
-Los resultados fueron preocupantes: el 0% de las rutas tiene un TDI normal. El 60% tiene distorsión elevada y el 20% tiene distorsión crítica. En otras palabras, **ninguna ruta en Valparaíso escapa del efecto de la red vial**.
+y comenzó a preguntar:
 
-No es un problema de una ruta específica o de un sector mal diseñado. Es una característica intrínseca de la geografía urbana de la ciudad. Y probablemente de muchas otras ciudades con topografía compleja.
+> "¿Qué distancia debe recorrer realmente un vehículo para ir de uno al otro?"
 
-## Lo que NO Cambió: La Robustez del Conocimiento Acumulado
+Ese pequeño cambio produjo una diferencia bastante grande.
 
-Tan importante como lo que descubrimos es lo que confirmamos. Todos los hallazgos de nuestra fase anterior de investigación —sobre balance de carga entre rutas, detección de anomalías, distribución geográfica de ineficiencias— se mantienen válidos cuando usamos distancia vial. La estructura de los problemas logísticos de Valparaíso no depende del modelo de distancia.
+**Con distancia geográfica: 339 km.**
 
-Esto es relevante por dos razones. La primera es que valida todo el trabajo anterior: las conclusiones no eran un artefacto del modelo geodésico, sino propiedades reales de la operación logística. La segunda es que任何 estrategia de optimización diseñada con distancia geodésica seguirá siendo válida en el mundo real. La dirección del beneficio no cambia; lo que cambia es la magnitud.
+**Con distancia vial: 523 km.**
 
-## Aprendizajes
+La diferencia fue de **184 kilómetros, un 54,3% más**.
 
-**Los modelos incorrectos son peor que ningún modelo.** Una estimación geodésica no es simplemente "aproximada": es sistemáticamente incorrecta en una dirección y por un margen significativo. Cualquier decisión basada en ella —presupuesto de combustible, tiempos de conducción, capacidad de flota— estará igualmente desviada.
+No cambiamos las entregas ni las rutas. Cambiamos únicamente la forma de medir la distancia.
 
-**La geografía importa más de lo que los modelos logísticos suponen.** La mayoría de los algoritmos de optimización tratan la distancia como una variable homogénea. Este estudio demuestra que la distancia vial está determinada por la topografía y la trama urbana de cada sector, no solo por la ubicación de los puntos de entrega.
+Y eso hizo que apareciera algo que el primer modelo no podía mostrar.
 
-**Medir es más importante que optimizar.** Si este estudio se hubiera hecho al revés —implementar primero un sistema de ruteo vial y después medir su impacto— nunca habríamos descubierto que el supuesto de partida (la distancia geodésica como aproximación válida) era incorrecto. La medición primero, la optimización después.
+## Una ruta que prácticamente duplicó su distancia
 
-## El Camino que Sigue
+Cuando miramos el resultado global, el 54,3% ya era interesante.
 
-Este hallazgo abre una pregunta que trasciende el proyecto: ¿cuántas operaciones logísticas en el mundo están planificadas con distancias geodésicas y, por lo tanto, subestiman sistemáticamente sus costos reales? No tenemos la respuesta, pero ahora tenemos las herramientas para medirla.
+Pero al separar las rutas apareció algo mucho más revelador.
 
-El sistema que construimos es reproducible: está basado en OSRM, OpenStreetMap y Docker, y puede implementarse en cualquier ciudad del mundo. No requiere datos propietarios ni servicios de mapas comerciales.
+| Ruta | En línea recta | Por carretera |
+| ---- | -------------: | ------------: |
+| A    |          38 km |         54 km |
+| B    |          91 km |        126 km |
+| C    |         107 km |        176 km |
+| D    |          36 km |     **73 km** |
+| E    |          66 km |         94 km |
 
-El siguiente paso es construir herramientas de visualización que permitan a cualquier analista explorar estas diferencias sin ejecutar experimentos complejos. Un visor que muestre simultáneamente la ruta planificada (geodésica) y la ruta real (vial), que permita aislar rutas problemáticas y que genere evidencia visual para la toma de decisiones.
+La Ruta D pasó de 36 a 73 kilómetros.
 
-Porque si algo nos enseñó este proyecto, es que la diferencia entre el mapa y la realidad puede ser del 54.3%. Y en logística de última milla, esa diferencia es kilómetros, combustible, tiempo y dinero que nadie estaba contando.
+Prácticamente el doble.
+
+La razón no estaba en el algoritmo de optimización.
+
+Estaba en la geografía.
+
+Una distancia calculada sobre el mapa puede atravesar directamente una zona que un vehículo no puede atravesar de esa manera. En una ciudad con una geografía tan particular como Valparaíso, la diferencia puede ser enorme.
+
+Y ese fue uno de los aprendizajes más importantes de esta etapa:
+
+**la distancia no se comporta de la misma manera en toda la ciudad.**
+
+Una ruta puede tener un incremento moderado, mientras otra puede enfrentar un desvío mucho mayor.
+
+Por eso tampoco basta con decir:
+
+> "Las distancias reales son aproximadamente un 50% mayores."
+
+Ese promedio describe el conjunto, pero no necesariamente describe una ruta concreta.
+
+## La geografía también es una variable
+
+Para estudiar esta diferencia de manera sistemática construimos una métrica que denominamos **Territorial Distortion Index (TDI)**.
+
+La idea es sencilla: comparar cuánto crece una ruta cuando dejamos de medirla en línea recta y comenzamos a medirla siguiendo las calles.
+
+No necesitamos entrar aquí en todos los detalles matemáticos.
+
+Lo importante es lo que nos permitió observar.
+
+Las cinco rutas estudiadas presentaron algún grado de distorsión entre ambas formas de medición.
+
+Eso significa que el problema no estaba concentrado exclusivamente en una ruta.
+
+La red vial y la geografía de Valparaíso estaban afectando de manera diferente a todo el conjunto.
+
+Y esto plantea una cuestión importante para cualquier sistema de planificación:
+
+**¿qué ocurre si optimizamos muy bien una ruta utilizando una medida que representa mal la realidad?**
+
+Podemos obtener una solución matemáticamente excelente para un problema que no representa completamente la operación.
+
+## Una buena noticia: no tuvimos que tirar el trabajo anterior
+
+Había otra cosa que queríamos comprobar.
+
+Si cambiábamos la forma de calcular las distancias, ¿desaparecerían los problemas que habíamos encontrado en la primera etapa?
+
+La respuesta fue interesante: **no**.
+
+Los patrones cualitativos que habíamos observado anteriormente —como diferencias en el balance entre rutas y otras anomalías de distribución— continuaron apareciendo.
+
+Eso nos permitió separar dos cosas.
+
+Por una parte, había problemas que realmente estaban presentes en la organización de las rutas.
+
+Por otra, el modelo geográfico que utilizábamos estaba haciendo que la magnitud del esfuerzo necesario pareciera menor de lo que era.
+
+En otras palabras, el primer experimento no estaba completamente equivocado.
+
+Pero tampoco estaba contando toda la historia.
+
+## Más realismo también tiene un costo
+
+La nueva representación tenía una ventaja evidente: se acercaba mucho más a la realidad de una operación de transporte.
+
+Pero apareció otro problema.
+
+Calcular distancias sobre una red vial es considerablemente más costoso que calcular la distancia entre dos coordenadas.
+
+En nuestras pruebas, una evaluación que con el modelo geodésico podía realizarse en una fracción de segundo pasó a tardar del orden de decenas de segundos utilizando la red vial.
+
+Eso es importante porque en un sistema real no solamente queremos resultados correctos.
+
+También necesitamos que puedan obtenerse en un tiempo razonable.
+
+Así apareció otro equilibrio dentro del proyecto:
+
+**precisión versus costo computacional.**
+
+Para explorar rápidamente una idea, la distancia geográfica sigue siendo extremadamente útil.
+
+Para evaluar el esfuerzo operacional de una ruta real, la distancia vial es mucho más representativa.
+
+La solución no era simplemente declarar un modelo "bueno" y otro "malo".
+
+Era entender **cuándo utilizar cada uno**.
+
+## La lección más importante
+
+Esta etapa del proyecto cambió una cosa fundamental en nuestra forma de trabajar.
+
+Inicialmente estábamos pensando en cómo optimizar las rutas.
+
+Después tuvimos que detenernos y preguntarnos algo más básico:
+
+**¿Estamos midiendo correctamente aquello que queremos optimizar?**
+
+La diferencia entre 339 y 523 kilómetros no apareció porque hubiéramos encontrado un algoritmo de optimización mejor.
+
+Apareció porque cambiamos la representación del problema.
+
+Y eso puede ser una lección mucho más general para el desarrollo de software y los sistemas basados en datos:
+
+**antes de optimizar una solución, hay que asegurarse de que el modelo representa razonablemente bien el problema.**
+
+## ¿Y ahora qué?
+
+Hasta aquí podíamos demostrar la diferencia con números.
+
+Pero había una nueva oportunidad.
+
+Si la distancia geográfica y la distancia vial producen resultados tan diferentes, ¿por qué no mostrarlos directamente?
+
+En la siguiente etapa comenzamos a trabajar en una visualización que permitiera observar ambas rutas sobre el mapa y detectar rápidamente dónde aparecían las mayores diferencias.
+
+Porque una tabla puede decirnos que una ruta recorrió 73 kilómetros en vez de 36.
+
+Pero un mapa puede mostrarnos **por qué**.
