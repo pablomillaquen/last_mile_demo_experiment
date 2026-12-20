@@ -67,6 +67,7 @@ Reutiliza M-7, M-8, M-9 (operacionales), M-10 (compacidad, D022a) y M-11 (tiempo
 - **CA-4**: determinismo: corridas repetidas → resultados idénticos.
 - **CA-5**: el reporte compara cada método contra el baseline BL-S con anclas y aplica el criterio mecánicamente.
 - **CA-6**: el reporte de cierre registra el estado de cada KD (KD-001–KD-004): **comprobado / refutado / no analizado + motivo** (ver §9).
+- **CA-7**: los resultados del experimento son observables e inspeccionables por el investigador mediante la infraestructura de SPEC-012 (D028): reporte comparativo visible en el frontend (tabla de métodos, M-7/M-8/M-9, criterio pre-registrado, veredicto y JSON crudo). Sin esto H4 no se cierra.
 
 ## 8. Plan
 
@@ -74,7 +75,7 @@ Reutiliza M-7, M-8, M-9 (operacionales), M-10 (compacidad, D022a) y M-11 (tiempo
 - H1: contrato de secuenciador optimizado + primeros métodos (2-opt, Or-opt).
 - H2: comparación completa + reporte.
 - H3: análisis y evidencia (hallazgos H021+, decisiones, evidence-matrix) — incluye evaluar el estado de los KD contra los resultados del experimento.
-- H4: cierre — documento técnico (con sección de seguimiento de KD), integración de secuencia (SPEC-009), actualización de AGENTS.md, actualización del roadmap experimental y registro del estado de los KD abiertos. **La SPEC-011 no se cierra hasta que sus resultados sean observables mediante SPEC-012 (D028).**
+- H4: cierre — documento técnico (con sección de seguimiento de KD), integración de secuencia (SPEC-009), actualización de AGENTS.md, actualización del roadmap experimental y registro del estado de los KD abiertos. **La SPEC-011 no se cierra hasta que sus resultados sean observables mediante SPEC-012 (D028, CA-7, T030).**
 
 ## 9. Preguntas abiertas heredadas (seguimiento de Knowledge Debt)
 

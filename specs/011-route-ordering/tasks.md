@@ -58,6 +58,7 @@ description: "Task list for SPEC-011: Ordenamiento intra-ruta (VRP) sobre la est
 - [ ] T014 Verificar determinismo de corrida completa: dos ejecuciones → resultados idénticos [CA-4]
 - [ ] T015 Extender `ComparisonReporter` (o crear variante) — agregados (media/mediana/desviación) por método, anclas BL-S, aplicación del criterio pre-registrado (umbral + consistencia ≥70%) [CA-5]
 - [ ] T016 Generar reporte completo y persistir artefactos (json/csv) en `storage/app/experimental/` versionados [CA-5]
+- [ ] T029 Asegurar que el reporte comparativo de SPEC-011 sea consumible por la API de SPEC-012 (`/api/experimental/reports`): schema compatible o extensión del contrato de observabilidad sin romper los reportes de SPEC-010 [CA-7, D028]
 
 **Checkpoint**: grid completo (métodos × 10 instancias) ejecutado y reporte comparativo con anclas BL-S generado.
 
@@ -88,6 +89,7 @@ description: "Task list for SPEC-011: Ordenamiento intra-ruta (VRP) sobre la est
 - [ ] T026 Definir la siguiente investigación: según los resultados, decidir entre integración productiva (tras validación) y experimento factorial asignación × secuenciador (KD-002 etapa 2) [Regla de evolución, spec.md §5.2]
 - [ ] T027 Actualizar AGENTS.md (contadores: hallazgos, decisiones, estado de KD; active spec siguiente)
 - [ ] T028 Actualizar el roadmap experimental y el estado de los KD abiertos
+- [ ] T030 Verificar la observabilidad experimental (D028) de los resultados de SPEC-011: reporte inspeccionable en el frontend (tabla, M-7/M-8/M-9, criterio, veredicto, JSON crudo) mediante SPEC-012. **Condición obligatoria para cerrar H4** [CA-7, D028]
 
 **Checkpoint**: SPEC-011 cerrada con evidencia completa, KD-001–004 actualizados y siguiente investigación definida.
 

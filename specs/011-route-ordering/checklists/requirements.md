@@ -81,3 +81,7 @@
 ## Evidencia Científica (producto)
 
 - [x] CHK022 ¿Cada decisión experimental produce al menos un artefacto de evidencia (hallazgos H021+, decisiones, actualización de evidence-matrix, actualización del estado de KD-001–004) de modo que la SPEC no quede verificada solo como software sino como investigación (prueba/refutación de HYP-011-01)? [Completeness, Spec §Regla de Evolución, Plan H3/H4]
+
+## Observabilidad Experimental (D028)
+
+- [x] CHK023 ¿La observabilidad D028 está incorporada a las tareas ejecutables y al cierre: T029 (reporte de SPEC-011 consumible por `/api/experimental/reports` sin romper SPEC-010), T030 (verificación visual en frontend como condición obligatoria de H4) y CA-7 (resultados inspeccionables por el investigador con contexto)? [Traceability, Spec §7 CA-7, Plan §Entregables, Tasks T029/T030]

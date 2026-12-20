@@ -110,7 +110,7 @@ Cada SPEC que toca un KD debe registrar, en su documento técnico de cierre, el 
 - **Experimento**: SPEC-010, grid vial (7 estrategias × 10 instancias, 70 corridas).
 - **Evidencia actual**: H020, reporte `comparison_vial_20260802_004049.json` — todas las estrategias mejoran M-9 (−29–32%) y M-8, pero todas empeoran M-7 (−341% a −525%). Ninguna pasa CA-12.
 - **Insuficiencia**: SPEC-010 demuestra *que* el trade-off existe, pero **no responde** la pregunta de negocio: ¿existe una estrategia (o una función objetivo multi-criterio) capaz de mejorar simultáneamente balance temporal y costo vial? Ese espacio de soluciones no fue explorado.
-- **Próxima evidencia esperada**: investigación de funciones objetivo compuestas / restricción dura de balance. Candidata a SPEC-011B o SPEC posterior.
+- **Próxima evidencia esperada**: **SPEC-011 (ordenamiento intra-ruta)** evalúa si reemplazar el secuenciador neutro reduce el trade-off manteniendo M-9/M-8; la investigación de funciones objetivo compuestas / restricción dura de balance queda como SPEC posterior.
 - **Impacto**: Alta — el trade-off es la barrera para llevar la asignación automática a producción.
 - **Estado**: Open.
 
@@ -121,7 +121,7 @@ Cada SPEC que toca un KD debe registrar, en su documento técnico de cierre, el 
 - **Evidencia actual**: B3-NearestNeighbor (geométrico) supera a B2-ClarkeWright (vial) en M-9 (568.45 vs 593.80 km). Hipótesis explicativa: el secuenciador neutro usa nearest-neighbor, la misma heurística de B3, lo que "pre-alinea" sus rutas con la medición.
 - **Insuficiencia**: la evidencia muestra *que* existe acoplamiento, pero **no cuantifica** cuánto explica la estrategia vs cuánto explica el secuenciador. No hay experimento que aísle los dos factores (e.g., medir B2 y B3 con un secuenciador optimizado).
 - **Acción futura (primera etapa)**: **SPEC-011** aborda parcialmente este KD al aislar el efecto del ordenamiento intra-ruta (2-opt/Or-opt/NN optimizado) sobre la estrategia seleccionada (B3). Esto responde si *reemplazar el secuenciador neutro* por heurísticas de optimización cambia el resultado — pero **no** responde si el ranking de asignaciones (A/B) cambia al variar el secuenciador.
-- **Acción futura (segunda etapa, condicional)**: si SPEC-011 muestra cambios relevantes, una **SPEC posterior (p.ej. SPEC-012)** debe ejecutar un diseño factorial **estrategia de asignación × secuenciador** (7×3 o superior, tabla factorial completa) para cuantificar el efecto de A, el efecto de B y la interacción A×B, cerrando completamente el KD.
+- **Acción futura (segunda etapa, condicional)**: si SPEC-011 muestra cambios relevantes, una **SPEC posterior (posterior a SPEC-011; p.ej. SPEC-013)** debe ejecutar un diseño factorial **estrategia de asignación × secuenciador** (7×3 o superior, tabla factorial completa) para cuantificar el efecto de A, el efecto de B y la interacción A×B, cerrando completamente el KD. Esta segunda etapa no es automática: su necesidad depende de los resultados de SPEC-011.
 - **Trazabilidad**: SPEC-010 descubre la deuda → SPEC-011 reduce la incertidumbre → SPEC factorial (si es necesaria) elimina la deuda.
 - **Impacto**: Media — condiciona la interpretación del ranking de SPEC-010 y la elección del secuenciador en SPEC-011.
 - **Estado**: Open.
