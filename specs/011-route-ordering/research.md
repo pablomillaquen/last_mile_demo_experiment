@@ -68,7 +68,8 @@ del tour) — todas sobre red vial real, reutilizando el evaluador de SPEC-010.
 - **Criterio de selección pre-registrado**: mejora media sobre BL-S ≥ umbral práctico en M-9 y/o
   M-7 + consistencia en ≥70% de instancias, aplicado mecánicamente a **nivel método**. Umbral y
   consistencia se congelan en `config/experimental.php` antes de la corrida (patrón CA-11/CA-12 de
-  SPEC-010).
+  SPEC-010). Detalle operativo (fórmulas, guard M-8 y desempate) en
+  [h2-criterion.md](h2-criterion.md) y `config('experimental.sequencer_selection')`.
 - **Variante experimental**: el ordenamiento reemplaza al secuenciador neutro en el evaluador
   (mismo contrato). La corrida persiste el `sequencer` usado como metadata (trazabilidad).
 - **KD tracking (CA-6)**: al cierre de H3/H4, cada KD-001–004 registra su estado (comprobado /
