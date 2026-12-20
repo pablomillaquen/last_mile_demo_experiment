@@ -20,10 +20,10 @@ description: "Task list for SPEC-011: Ordenamiento intra-ruta (VRP) sobre la est
 
 **⚠️ CRITICAL**: Sin esta verificación no hay comparación válida (D016, D018, D024).
 
-- [ ] T001 Verificar benchmark congelado intacto: `baseline:verify` → 13 instancias idénticas (CA-2)
-- [ ] T002 Verificar 70 corridas viales persistidas (7 estrategias × 10 instancias) en `assignment_runs`
-- [ ] T003 Verificar suite en verde (12 tests / 177 assertions)
-- [ ] T004 Extraer asignaciones B3-NearestNeighbor desde `assignment_runs` (strategy = B3-NearestNeighbor) para las 10 instancias de comparación; persistirlas como artefacto congelado de entrada (si no están disponibles, regenerar con el runner y verificar determinismo)
+- [x] T001 Verificar benchmark congelado intacto: `baseline:verify` → 13 instancias idénticas (CA-2)
+- [x] T002 Verificar 70 corridas viales persistidas (7 estrategias × 10 instancias) en `assignment_runs`
+- [x] T003 Verificar suite en verde (12 tests / 177 assertions)
+- [x] T004 Extraer asignaciones B3-NearestNeighbor desde `assignment_runs` (strategy = B3-NearestNeighbor) para las 10 instancias de comparación; persistirlas como artefacto congelado de entrada (si no están disponibles, regenerar con el runner y verificar determinismo). **Ejecutado con `experimental:freeze-assignments` → `backend/artifacts/assignments/b3_nearest_neighbor_vial.json` (+ `.sha256`); ver [h0-report.md](h0-report.md)**
 
 **Checkpoint**: benchmark intacto, suite verde, asignación B3 congelada y disponible para los métodos.
 

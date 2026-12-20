@@ -25,10 +25,10 @@
 
 ## Estado heredado (verificaciones al iniciar)
 
-- [ ] `baseline:verify` → 13 instancias idénticas (benchmark congelado intacto).
-- [ ] 70 corridas viales persistidas (7 estrategias × 10 instancias) en `assignment_runs`.
-- [ ] Suite de tests en verde (12 tests / 177 assertions).
-- [ ] Asignación B3-NearestNeighbor extraíble desde `assignment_runs` (strategy = B3-NearestNeighbor).
+- [x] `baseline:verify` → 13 instancias idénticas (benchmark congelado intacto).
+- [x] 70 corridas viales persistidas (7 estrategias × 10 instancias) en `assignment_runs`.
+- [x] Suite de tests en verde (12 tests / 177 assertions).
+- [x] Asignación B3-NearestNeighbor extraíble desde `assignment_runs` (strategy = B3-NearestNeighbor).
 
 ## Hitotes
 
