@@ -3,8 +3,8 @@
 namespace App\Experimental\Evaluator;
 
 use App\Experimental\Benchmark\Instance;
+use App\Experimental\Contracts\TourSequencer;
 use App\Experimental\Distances\DistanceMatrix;
-use App\Experimental\Sequencer\NeutralTourSequencer;
 
 /**
  * Evaluador de asignaciones experimentales.
@@ -13,7 +13,7 @@ use App\Experimental\Sequencer\NeutralTourSequencer;
  */
 class AssignmentEvaluator
 {
-    public function __construct(private NeutralTourSequencer $sequencer) {}
+    public function __construct(private TourSequencer $sequencer) {}
 
     public function evaluate(Instance $instance, DistanceMatrix $distances, array $assignment, array $sequenced, string $family): array
     {

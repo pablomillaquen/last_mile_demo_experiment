@@ -35,14 +35,14 @@ description: "Task list for SPEC-011: Ordenamiento intra-ruta (VRP) sobre la est
 
 **⚠️ CRITICAL**: El contrato fija la comparabilidad (D018, CA-1); runner/evaluador no se tocan.
 
-- [ ] T005 Crear `Contracts/TourSequencer.php` — interfaz con `sequence(Instance, DistanceMatrix, Assignment): array` (misma firma que `NeutralTourSequencer::sequence`) [CA-1]
-- [ ] T006 Refactorizar `NeutralTourSequencer` para implementar la interfaz (BL-S); el runner/evaluador dependen de la interfaz, no de la clase concreta [CA-1, RNF-7]
-- [ ] T007 Crear `Optimized/TwoOptSequencer.php` — 2-opt local determinista (mejora por intercambio 2-opt), iteraciones acotadas, seed explícita
-- [ ] T008 Crear `Optimized/OrOptSequencer.php` — Or-opt determinista (reubicación de segmentos cortos), iteraciones acotadas
-- [ ] T009 Registrar los secuenciadores en un registry (similar a `StrategyRegistry`) con metadata: nombre, método, parámetros, determinismo [CA-1]
-- [ ] T010 Configurar el secuenciador activo en `config/experimental.php` (default = BL-S; seleccionable por corrida) sin cambiar runner/evaluador
-- [ ] T011 Verificar determinismo: dos ejecuciones de cada método → tours byte-idénticos (CA-4)
-- [ ] T012 Verificar invariante de costo: 2-opt/Or-opt nunca empeoran M-9 sobre BL-S en una instancia de prueba (si el método es correcto)
+- [x] T005 Crear `Contracts/TourSequencer.php` — interfaz con `sequence(Instance, DistanceMatrix, Assignment): array` (misma firma que `NeutralTourSequencer::sequence`) [CA-1]
+- [x] T006 Refactorizar `NeutralTourSequencer` para implementar la interfaz (BL-S); el runner/evaluador dependen de la interfaz, no de la clase concreta [CA-1, RNF-7]
+- [x] T007 Crear `Optimized/TwoOptSequencer.php` — 2-opt local determinista (mejora por intercambio 2-opt), iteraciones acotadas, seed explícita
+- [x] T008 Crear `Optimized/OrOptSequencer.php` — Or-opt determinista (reubicación de segmentos cortos), iteraciones acotadas
+- [x] T009 Registrar los secuenciadores en un registry (similar a `StrategyRegistry`) con metadata: nombre, método, parámetros, determinismo [CA-1]
+- [x] T010 Configurar el secuenciador activo en `config/experimental.php` (default = BL-S; seleccionable por corrida) sin cambiar runner/evaluador
+- [x] T011 Verificar determinismo: dos ejecuciones de cada método → tours byte-idénticos (CA-4) — `TourSequencerTest`
+- [x] T012 Verificar invariante de costo: 2-opt/Or-opt nunca empeoran M-9 sobre BL-S en una instancia de prueba (si el método es correcto) — `TourSequencerTest` (10 instancias congeladas)
 
 **Checkpoint**: runner/evaluador usan la interfaz; BL-S, 2-opt y Or-opt registrados y deterministas; invariante de costo verificado.
 

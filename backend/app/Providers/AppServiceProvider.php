@@ -22,10 +22,18 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        $this->app->bind(\App\Experimental\Sequencer\SequencerRegistry::class);
+
+        $this->app->bind(\App\Experimental\Contracts\TourSequencer::class, function ($app) {
+            $name = (string) config('experimental.sequencer', 'BL-S');
+
+            return $app->make(\App\Experimental\Sequencer\SequencerRegistry::class)->make($name);
+        });
+
         $this->app->bind(\App\Experimental\Runner\AssignmentRunner::class, function ($app) {
             return new \App\Experimental\Runner\AssignmentRunner(
                 $app->make(\App\Experimental\Distances\DistanceProvider::class),
-                $app->make(\App\Experimental\Sequencer\NeutralTourSequencer::class),
+                $app->make(\App\Experimental\Contracts\TourSequencer::class),
                 $app->make(\App\Experimental\Evaluator\AssignmentEvaluator::class),
             );
         });

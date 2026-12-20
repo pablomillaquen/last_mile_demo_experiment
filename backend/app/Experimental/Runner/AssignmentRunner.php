@@ -4,11 +4,11 @@ namespace App\Experimental\Runner;
 
 use App\Experimental\Benchmark\Instance;
 use App\Experimental\Contracts\AssignmentStrategy;
+use App\Experimental\Contracts\TourSequencer;
 use App\Experimental\Distances\DistanceMatrix;
 use App\Experimental\Distances\DistanceProvider;
 use App\Experimental\Distances\GeodesicDistanceProvider;
 use App\Experimental\Evaluator\AssignmentEvaluator;
-use App\Experimental\Sequencer\NeutralTourSequencer;
 use App\Models\AssignmentRun;
 use Illuminate\Support\Facades\App;
 
@@ -18,7 +18,7 @@ class AssignmentRunner
 
     public function __construct(
         private DistanceProvider $roadProvider,
-        private NeutralTourSequencer $sequencer,
+        private TourSequencer $sequencer,
         private AssignmentEvaluator $evaluator,
     ) {}
 

@@ -84,4 +84,34 @@ return [
             'insertion_rule' => 'nearest_to_last',
         ],
     ],
+
+    /*
+    | Secuenciador intra-ruta (SPEC-011, T010).
+    | `sequencer` = secuenciador activo por defecto (BL-S = secuenciador neutro
+    | de SPEC-010). Los métodos se resuelven por SequencerRegistry y son
+    | seleccionables por corrida. Parámetros deterministas: sin aleatoriedad no
+    | controlada (D002); `seed` explícita fija = 0.
+    */
+    'sequencer' => 'BL-S',
+
+    'sequencers' => [
+        'BL-S' => [
+            'params' => [],
+        ],
+        '2-opt' => [
+            'params' => [
+                'seed' => 0,
+                'max_passes' => 25,
+                'max_evaluations' => 250000,
+            ],
+        ],
+        'Or-opt' => [
+            'params' => [
+                'seed' => 0,
+                'segment_lengths' => [1, 2, 3],
+                'max_passes' => 25,
+                'max_evaluations' => 250000,
+            ],
+        ],
+    ],
 ];
