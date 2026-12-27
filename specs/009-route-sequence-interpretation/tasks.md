@@ -125,7 +125,7 @@ description: "Task list for SPEC-009: Interpretación de la Secuencia Operaciona
 
 - [x] T025 [US4] Props: `selectedRoute: number | null`, `routeSequence: RouteSequenceData | null`, `deliveries: DeliveriesMap | undefined`, `isolatedRoute: number | null` — props finales: selectedRoute, routeSequenceByRoute, isolatedRoute, onIsolateRoute, routeColorById (contract/RouteSequencePanel.md); deliveries va embebido en cada RouteStop
 
-- [ ] T026 [US4] Renderizar lista ordenada de `RouteStop[]`: número, nombre cliente, dirección, distancia acumulada, duración estimada — Parcial: muestra número, cliente, dirección, distrito/ciudad y distancia acumulada; no muestra duración estimada (RouteSequenceData expone totalDuration/durationToNext pero el panel no lo despliega). No exigido por CA4; evaluar en revisión final
+- [ ] T026 [US4] Renderizar lista ordenada de `RouteStop[]`: número, nombre cliente, dirección, distancia acumulada, duración estimada — Desviación funcional aceptada (no bloqueante, cierre 2026-12-27): falta "duración estimada" en el panel; implementado número, cliente, dirección, distrito/ciudad y distancia acumulada. CA4 validado; se conserva sin marcar como funcionalidad no incluida (no requisito cumplido)
 
 - [x] T027 [US4] Botón "Salir de aislamiento" en el panel (llama `onIsolateRoute(null)`) — botón "Salir de aislamiento" cuando isolatedRoute !== null (onIsolateRoute(null)); validado CA9
 
@@ -147,7 +147,7 @@ description: "Task list for SPEC-009: Interpretación de la Secuencia Operaciona
 
 - [x] T031 [US5] Integrar `<Popup>` dentro de `StopMarker` (Leaflet Popup) — <Popup> dentro de Marker de parada en MapView; validado CA5/captura 04
 
-- [ ] T032 [US5] El popup muestra: número de orden (ej: "6 de 18"), nombre del destinatario, dirección, distancia acumulada, distancia del tramo, modo activo (geodésico/vial) — Parcial: muestra orden ("Entrega N de 30"), cliente, dirección, tracking, comuna/ciudad, distancia acumulada y modo; no muestra distancia del tramo (no exigida por CA5; quickstart actualizado). Evaluar en revisión final
+- [ ] T032 [US5] El popup muestra: número de orden (ej: "6 de 18"), nombre del destinatario, dirección, distancia acumulada, distancia del tramo, modo activo (geodésico/vial) — Desviación funcional aceptada (no bloqueante, cierre 2026-12-27): falta "distancia del tramo" en el popup; implementado orden ("Entrega N de 30"), cliente, dirección, tracking, comuna/ciudad, distancia acumulada y modo. CA5 validado; se conserva sin marcar como funcionalidad no incluida (no requisito cumplido)
 
 - [x] T033 [US5] Si `delivery` es null (backend no expuso detalles), mostrar fallback: "Entrega #{deliveryId}" sin nombre ni dirección (RF8) — fallback "Entrega #{deliveryId}" + distancia acumulada cuando delivery es null; verificado en rutas 6–10 (ids 151–300) y en fallback sin deliveries
 
@@ -225,17 +225,17 @@ description: "Task list for SPEC-009: Interpretación de la Secuencia Operaciona
 
 ---
 
-> **Nota etapa 2 (2026-12-27)**: tareas marcadas con evidencia de `h8-validation.md`. Quedan sin marcar T026 y T032 (elementos adicionales no exigidos por CA4/CA5) y T056/T057 (trabajo derivado posterior). El cierre formal está pendiente de revisión final.
+> **Nota de cierre (etapa 3, 2026-12-27)**: SPEC-009 CERRADA. Las cuatro tareas sin marcar se conservan explícitamente en la trazabilidad: T026 y T032 son desviaciones funcionales aceptadas (no bloqueantes; CA4/CA5 validados) y T056/T057 son entregables posteriores trasladados a trabajo documental. Ver `spec.md` §12 y `checklists/requirements.md`.
 
 ---
 
-## Phase 11: Trabajo derivado posterior (H8 — post-SPEC-009)
+## Phase 11: Entregables posteriores (post-SPEC-009)
 
-**Purpose**: Esbozo de documento-tecnico-v3 y planificación editorial.
+**Purpose**: Trabajo documental/editorial posterior; no bloquea el cierre de SPEC-009.
 
-- [ ] T056 Esbozar sección 8 "Interpretación de la secuencia operacional" en `publications/documentacion/documento-tecnico-v3.md` — Pendiente post-SPEC-009: documento-tecnico-v3.md solo contiene sección 8 de SPEC-008; SPEC-009 está cubierto en publications/PUB-003-visual-comparison/documento-tecnico.md (documento publicado no se modifica por D017)
+- [ ] T056 Esbozar sección 8 "Interpretación de la secuencia operacional" en `publications/documentacion/documento-tecnico-v3.md` — Entregable posterior (cierre 2026-12-27): trasladado a trabajo documental posterior; documento-tecnico-v3.md mantiene alcance SPEC-008 y SPEC-009 está consolidado en publications/PUB-003-visual-comparison/documento-tecnico.md (documento publicado no se modifica por D017)
 
-- [ ] T057 Planificar PUB-004 (portfolio con visual analytics enriquecida) — seguir estándar editorial D014 — Pendiente post-SPEC-009: PUB-004 existente corresponde a estrategias de asignación (SPEC-010/011), no al portfolio de visual analytics enriquecida; no sustituye la planificación
+- [ ] T057 Planificar PUB-004 (portfolio con visual analytics enriquecida) — seguir estándar editorial D014 — Entregable posterior (cierre 2026-12-27): trasladado a trabajo documental posterior; PUB-004 existente corresponde a estrategias de asignación (SPEC-010/011), no al portfolio de visual analytics enriquecida; no sustituye la planificación
 
 ---
 

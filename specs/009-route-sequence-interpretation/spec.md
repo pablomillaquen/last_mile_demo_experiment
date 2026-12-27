@@ -4,7 +4,7 @@
 
 **Created**: 2026-07-31
 
-**Status**: Validación H8 completa (2026-12-27) — cierre formal pendiente de revisión final; ver `h8-validation.md`
+**Status**: CERRADA (2026-12-27) — validación H8 completa; desviaciones funcionales y trabajo posterior documentados en §12 y `tasks.md`
 
 ## 1. Contexto
 
@@ -321,11 +321,12 @@ Esta nueva feature cumple las siguientes condiciones:
 SPEC-009 no genera hallazgos experimentales nuevos, pero **enriquece la narrativa
 documental** al transformar las capturas de SPEC-008 en una herramienta de análisis operacional:
 
-- **documento-tecnico-v3**: Nueva sección "Interpretación de la secuencia operacional".
+- **documento-tecnico-v3** (trabajo posterior, T056): se mantiene con alcance SPEC-008; la publicación de SPEC-009 quedó consolidada en PUB-003.
 - **PUB-003**: La visualización con marcadores numerados y flechas fortalece la narrativa
   de comparación geodésico/vial.
-- **PUB-004** (potencial): Demostración de cómo la interfaz permite inspeccionar el
-  recorrido de una ruta con un solo vistazo.
+- **PUB-004** (potencial; entregable posterior T057): demostración de cómo la interfaz
+  permite inspeccionar el recorrido de una ruta con un solo vistazo. El PUB-004 existente
+  corresponde a estrategias de asignación (SPEC-010/011), no a este portfolio.
 
 ---
 
@@ -345,3 +346,21 @@ Futuro:    Interpretar    →  Optimizar             →  Predecir
 SPEC-009 cierra el ciclo de "interpretación" iniciado en SPEC-008. Las próximas fases
 naturales (optimización algorítmica, predicción de tiempos) dependen de que el analista
 pueda comprender fielmente el recorrido actual.
+
+---
+
+## 12. Cierre (2026-12-27)
+
+**Estado**: CERRADA — alcance implementado y validado conforme a los criterios de aceptación CA1–CA12, con desviaciones funcionales y trabajo posterior explícitamente identificados.
+
+- **Validación H8**: CA1–CA9, CA11 y CA12 acreditados; CA10 corregido y revalidado (fallback sin `route_legs`/`deliveries` muestra "Sin datos de secuencia disponibles para esta evaluación"). Evidencia en `h8-validation.md` y `assets/captures/01–05`; evaluación vial 13 y geodésica 5 seleccionadas por características. CA11 en build de producción: mediana 115.05 ms (9/10 corridas <200 ms; 1ª en frío 558 ms; umbral 200 ms intacto).
+- **Desviaciones funcionales aceptadas (no bloqueantes; tareas sin marcar)**:
+  - **T026**: el panel de secuencia no muestra **duración estimada** (sí número, cliente, dirección, distrito/ciudad y distancia acumulada). CA4 validado.
+  - **T032**: el popup de entrega no muestra **distancia del tramo** (sí orden, cliente, dirección, tracking, comuna/ciudad, distancia acumulada y modo). CA5 validado.
+  - Se registran como funcionalidades pendientes, **no** como requisitos cumplidos.
+- **Trabajo posterior (tareas sin marcar)**:
+  - **T056**: `publications/documentacion/documento-tecnico-v3.md` mantiene alcance SPEC-008; SPEC-009 está consolidado en `publications/PUB-003-visual-comparison/documento-tecnico.md`.
+  - **T057**: portfolio de visual analytics enriquecida queda como trabajo editorial posterior; el PUB-004 existente corresponde a estrategias de asignación (SPEC-010/011).
+- **Deuda externa no incluida**: warnings React de claves duplicadas en `MapsSection` (`files.maps.routes` duplicados) y favicon 404; documentados como deuda separada, no corregidos en SPEC-009.
+- **Trazabilidad**: H017 atendido → **H023** (`research/hallazgos.md`, `research/evidence-matrix.md`, PI-018); H018 permanece en SPEC-010 (OSRM snapping).
+- **Significado del cierre**: el alcance de SPEC-009 quedó implementado y validado conforme a sus criterios de aceptación, con desviaciones y trabajo posterior identificados; no significa que todas las funcionalidades originalmente contempladas estén completas.

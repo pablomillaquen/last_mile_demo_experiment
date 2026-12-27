@@ -72,7 +72,7 @@ Fase 1 (SPEC-003–005)     Fase 2 (SPEC-006–007)       Fase 3 (SPEC-008)     
 PI-018 emergió de H017 (ausencia de indicadores de dirección). Tras SPEC-008, se reframea como
 una decisión de evolución de producto: marcadores numerados, flechas direccionales e iconos de
 inicio/fin son patrones cartográficos universales. **D019** documenta la desviación del enfoque
-experimental (D018) hacia implementación directa. **SPEC-009** (en ejecución) implementa la
+experimental (D018) hacia implementación directa. **SPEC-009** (CERRADA 2026-12-27) implementa la
 respuesta aplicada.
 
 ---
@@ -145,8 +145,8 @@ Todos los hallazgos H001–H006 del baseline (modo geodésico) fueron re-evaluad
 
 ## Próximos movimientos posibles
 
-1. **SPEC-009 — Interpretación de la secuencia operacional** (validada H8 2026-12-27; cierre formal pendiente de revisión final): marcadores numerados, flechas direccionales, iconos inicio/fin, panel de secuencia, popup de entrega
+1. **SPEC-009 — Interpretación de la secuencia operacional** (CERRADA 2026-12-27; T026/T032 desviaciones funcionales aceptadas; T056/T057 entregables posteriores): marcadores numerados, flechas direccionales, iconos inicio/fin, panel de secuencia, popup de entrega
 2. **documento-tecnico-v3 → Publicado**: Expandir sección 8 con narrativa completa (H014–H017); SPEC-009 consolidado en PUB-003 (H023)
 3. **PUB-003**: Publicación derivada centrada en visual analytics (datos de SPEC-008)
-4. **PUB-004** (potencial): Portfolio con interfaz de análisis operacional (SPEC-009)
+4. **PUB-004** (potencial; entregable posterior T057): Portfolio con interfaz de análisis operacional (SPEC-009)
 5. **Revisión metodológica**: HYP-008-01 sigue abierta para estudios controlados futuros

@@ -62,10 +62,11 @@
 - [X] Capturas H8 01–05 generadas en `assets/captures/`
 - [X] Colisión H018/H023 resuelta: H023 registrado en hallazgos/evidence-matrix/PI-018; H018 permanece en SPEC-010 (OSRM snapping)
 - [X] Quickstart actualizado con selección por características y diferencias observadas
+- [X] Cierre formal autorizado (2026-12-27): T026/T032 aceptadas como desviaciones funcionales no bloqueantes; T056/T057 trasladadas a trabajo posterior; SPEC-009 CERRADA
 
 ### Notas para revisión final de cierre
 
-- **Tareas parciales (evaluar si bloquean el cierre)**: T026 (no muestra duración estimada) y T032 (no muestra distancia del tramo) — ambos campos no forman parte de CA4/CA5; documentados en `tasks.md` y `quickstart.md`.
-- **Trabajo derivado posterior pendiente (no bloquea CAs)**: T056 (`documento-tecnico-v3.md` solo cubre SPEC-008; SPEC-009 está en PUB-003) y T057 (portfolio de visual analytics enriquecida; PUB-004 existente es de asignación).
+- **Desviaciones funcionales aceptadas (no bloqueantes, cierre 2026-12-27; tareas sin marcar)**: T026 — falta **duración estimada** en el panel de secuencia (CA4 validado); T032 — falta **distancia del tramo** en el popup de entrega (CA5 validado). Se conservan como funcionalidades pendientes, no como requisitos cumplidos.
+- **Entregables posteriores (tareas sin marcar, no bloquean CAs)**: T056 — `documento-tecnico-v3.md` mantiene alcance SPEC-008 y SPEC-009 está consolidado en PUB-003; T057 — portfolio de visual analytics enriquecida trasladado a trabajo editorial posterior (PUB-004 existente es de asignación).
 - **Deuda externa documentada, no corregida en SPEC-009**: warnings React de claves duplicadas en `MapsSection` (`files.maps.routes` duplicados) y favicon 404.
-- **Estado**: validación H8 completa; el cambio de `Status` a CERRADA queda pendiente de la revisión final autorizada.
+- **Estado**: **SPEC-009 CERRADA (2026-12-27)** tras comprobar ausencia de contradicciones documentales. El cierre acredita CA1–CA12 e identifica desviaciones (T026/T032) y trabajo posterior (T056/T057); no implica que todas las funcionalidades originalmente contempladas estén completas.

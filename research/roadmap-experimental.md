@@ -12,10 +12,12 @@
 | SPEC-006 — Integración red vial | Cerrada | OSRM Gran Valparaíso, modo vial |
 | SPEC-007 — Visualización red vial | Cerrada | Mapas geodésico/vial |
 | SPEC-008 — Visual analytics comparación | Cerrada | Split view, M4 exploratorio |
-| SPEC-009 — Interpretación de secuencia | Validada H8 (2026-12-27) | CA1–CA12 acreditados; H023; cierre formal pendiente de revisión final |
+| SPEC-009 — Interpretación de secuencia | **CERRADA** (2026-12-27) | CA1–CA12 acreditados; H023; T026/T032 desviaciones funcionales aceptadas; T056/T057 trabajo posterior |
 | SPEC-010 — Estrategias de asignación | **CERRADA** (2026-08-02) | H020: ninguna estrategia supera CA-12 (H0 documentada); B3 candidato descriptivo |
 | SPEC-012 — Observabilidad experimental | **CERRADA** (2026-08-20) | D028: infraestructura de reportes observables (API + frontend) |
 | SPEC-011 — Ordenamiento intra-ruta | **CERRADA** (2026-12-26) | H0 documentada: ningún secuenciador supera criterio v2; 2-opt/Or-opt M-9 −4.98% descriptivo; KD-001/KD-002 Reduced |
+
+**Evidencia de cierre SPEC-009**: `specs/009-route-sequence-interpretation/h8-validation.md`, capturas `assets/captures/01–05`, `tasks.md` (T026/T032 desviaciones funcionales aceptadas; T056/T057 entregables posteriores; las cuatro tareas sin marcar).
 
 **Evidencia de cierre SPEC-011**: `specs/011-route-ordering/technical-report.md`,
 `h2-report.md`, `h3-report.md`, `h4-report.md`; reporte
@@ -42,7 +44,7 @@
 3. **KD-003 / KD-004**: validación con datos reales y con otro dominio/grafo OSRM.
 4. **Sensibilidad al presupuesto de búsqueda** (Or-opt): pregunta experimental posterior,
    no ajuste post-hoc de SPEC-011.
-5. **SPEC-009**: validación H8 completa (CA1–CA12, H023; cierre formal pendiente de revisión final).
+5. **SPEC-009**: CERRADA (2026-12-27); desviaciones funcionales aceptadas T026 (duración estimada) / T032 (distancia del tramo) y entregables posteriores T056/T057 documentados en `specs/009-route-sequence-interpretation/tasks.md`.
 
 ## Reglas heredadas vigentes
 

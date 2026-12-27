@@ -1,8 +1,8 @@
-# SPEC-009 — Validación H8 y evidencia (etapa 1)
+# SPEC-009 — Validación H8 y evidencia
 
 **Fecha**: 2026-12-27
 **Alcance**: validación funcional CA1–CA12 sobre datos actuales + capturas H8.
-**Estado**: evidencia generada; **SPEC-009 NO cerrada todavía** (hay brechas a resolver).
+**Estado**: evidencia generada y revisada; **SPEC-009 CERRADA (2026-12-27)**; desviaciones funcionales T026/T032 aceptadas y entregables posteriores T056/T057 registrados en `tasks.md` y `spec.md` §12.
 **Datos usados (seleccionados por características, no por ID fijo)**:
 - Evaluación vial: **id 13**, `distance_mode=vial`, 10 rutas (1–10), 30 entregas/ruta (300), 310 `route_legs`, 150 `deliveries` con detalle.
 - Evaluación geodésica: **id 5**, `distance_mode=geodesic`, 10 rutas, 300 entregas, 310 `route_legs`, 150 `deliveries`.
@@ -64,8 +64,12 @@ Carpeta: `specs/009-route-sequence-interpretation/assets/captures/`
 5. **H018 → H023 resuelto (etapa 2, 2026-12-27)**: H023 registrado en
    `research/hallazgos.md`, `research/evidence-matrix.md` y `PI-018`; H018 permanece
    en SPEC-010 (OSRM snapping). Tareas T054/T055 actualizadas a H023.
-6. **ESTADO (etapa 2)**: tareas, checklist, `quickstart.md`, `spec.md`, `plan.md`,
-   `AGENTS.md` y roadmap sincronizados. **SPEC-009 NO cerrada todavía**: `Status` =
-   "Validación H8 completa — cierre formal pendiente de revisión final". Quedan sin
-   marcar T026/T032 (parciales — campos no exigidos por CA4/CA5) y T056/T057
-   (trabajo derivado posterior).
+6. **ESTADO (etapa 3, cierre 2026-12-27)**: **SPEC-009 CERRADA**. `spec.md`, `plan.md`,
+   `AGENTS.md`, checklist, `tasks.md` y roadmap sincronizados sin contradicciones.
+   Decisiones de cierre: **T026** (falta duración estimada en panel) y **T032** (falta
+   distancia del tramo en popup) se aceptan como desviaciones funcionales no bloqueantes
+   (CA4/CA5 validados), conservadas sin marcar como funcionalidades pendientes —no como
+   requisitos cumplidos—; **T056** (`documento-tecnico-v3.md` mantiene alcance SPEC-008;
+   SPEC-009 consolidado en PUB-003) y **T057** (portfolio de visual analytics enriquecida;
+   PUB-004 existente es de asignación) se trasladan a trabajo posterior. Las cuatro
+   tareas permanecen sin marcar.

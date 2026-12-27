@@ -220,7 +220,7 @@ de secuencia. Se preserva al alternar simple/split (CA9, CA10).
 | H7 | Validación: EXP-001 sin deliveries, EXP-002 con datos viales | ✅ |
 | H8 | Evidencia: capturas con marcadores, flechas, panel de secuencia | ✅ |
 
-**Nota H8 (2026-12-27)**: H0–H7 implementados y validados (CA1–CA9, CA11 y CA12 acreditados; CA10 corregido y revalidado). Evidencia en `h8-validation.md` y `assets/captures/01–05`. T026 (duración estimada) y T032 (distancia del tramo) quedan parciales porque esos campos no forman parte de CA4/CA5 ni del contrato final (ver `tasks.md`).
+**Nota H8 (2026-12-27)**: H0–H7 implementados y validados (CA1–CA9, CA11 y CA12 acreditados; CA10 corregido y revalidado). Evidencia en `h8-validation.md` y `assets/captures/01–05`. **SPEC-009 CERRADA (2026-12-27)**: T026 (falta duración estimada) y T032 (falta distancia del tramo) se aceptaron como desviaciones funcionales no bloqueantes (CA4/CA5 validados); T056/T057 quedan como entregables posteriores (ver `tasks.md` y `spec.md` §12).
 
 ---
 

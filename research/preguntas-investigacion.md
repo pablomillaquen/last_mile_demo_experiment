@@ -235,7 +235,7 @@ Cada pregunta tiene:
 
 **Hallazgos relacionados**: H017, H023 (SPEC-009).
 
-**Fase objetivo**: SPEC-009 (implementada y validada H8; cierre formal pendiente de revisión final).
+**Fase objetivo**: SPEC-009 (CERRADA 2026-12-27).
 
 ---
 

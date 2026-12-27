@@ -170,7 +170,7 @@ cd frontend && npm run build
 
 ## Checklist de aceptación final
 
-> Resultados de la validación H8 (2026-12-27): ver `h8-validation.md`. Checklist de validación completado (etapa documental); el cierre formal queda pendiente de revisión final.
+> Resultados de la validación H8 (2026-12-27): ver `h8-validation.md`. Checklist de validación completado. **SPEC-009 CERRADA (2026-12-27)**; desviaciones funcionales T026/T032 y entregables posteriores T056/T057 en `tasks.md`.
 
 - [x] CA1: Marcadores numerados con color de ruta en cada entrega
 - [x] CA2: Flechas direccionales en modo geodésico y vial
