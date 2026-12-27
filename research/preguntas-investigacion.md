@@ -254,7 +254,7 @@ Cada pregunta tiene:
 
 **Estado**: Cerrada — SPEC-010 (2026-08-02). El benchmark vial (70 corridas, 10 instancias × 7 estrategias) no confirma HYP-010-01: ninguna estrategia supera el criterio de selección pre-registrado (CA-12). La evidencia descriptiva (H020) muestra que la familia B supera a la A en las tres métricas operacionales (B3-NearestNeighbor es la mejor en M-9 y M-8), pero el trade-off estructural con M-7 (balance de tiempo) impide la selección automática. B3 queda como candidato natural a continuar en SPEC-011, decisión en evidencia.
 
-**Hallazgos relacionados**: H001, H005, H006, H007–H009, H010, H012, H015; H018–H020 (nuevos, SPEC-010).
+**Hallazgos relacionados**: H001, H005, H006, H007–H009, H010, H012, H015; H018–H020 (nuevos, SPEC-010); H021–H022 (SPEC-011).
 
 **Fase objetivo**: SPEC-010 (cerrada).
 

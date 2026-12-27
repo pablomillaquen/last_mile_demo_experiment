@@ -68,13 +68,13 @@ description: "Task list for SPEC-011: Ordenamiento intra-ruta (VRP) sobre la est
 
 **Purpose**: Probar/refutar HYP-011-01, aplicar el criterio de selección y registrar hallazgos H021+.
 
-- [ ] T017 Aplicar el criterio de selección pre-registrado: mejora media sobre BL-S ≥ umbral práctico en M-9 y/o M-7 + consistencia ≥70%; veredicto mecánico [CA-5]
-- [ ] T018 Analizar efecto sobre M-7 (¿el ordenamiento reduce el desbalance?) y sobre M-8 (¿la factibilidad se mantiene?) — evidencia directa para KD-001
-- [ ] T019 Evaluar el estado de cada KD contra los resultados: KD-001 (¿mejora M-7 sin degradar M-9/M-8? → comprobado/reducido/refutado), KD-002 (¿se reduce? → reducido; factorial queda como etapa condicional), KD-003 y KD-004 (no analizados — motivo: datos reales / otro dominio) [CA-6]
-- [ ] T020 Documentar hallazgos H021+ en `research/hallazgos.md` con prueba/refutación de HYP-011-01
-- [ ] T021 Registrar decisiones nuevas en `research/decisiones.md` (método seleccionado, criterio pre-registrado, alcance, secuenciador)
-- [ ] T022 Actualizar `research/evidence-matrix.md` (hallazgos, decisiones, estado de KD-001–004)
-- [ ] T023 Registrar M-11 (tiempo de cómputo del ordenador) para decidir la viabilidad operacional del método
+- [x] T017 Aplicar el criterio de selección pre-registrado: mejora media sobre BL-S ≥ umbral práctico en M-9 y/o M-7 + consistencia ≥70%; veredicto mecánico [CA-5] — `h0_documented` (ningún método califica); H021
+- [x] T018 Analizar efecto sobre M-7 (¿el ordenamiento reduce el desbalance?) y sobre M-8 (¿la factibilidad se mantiene?) — evidencia directa para KD-001 — ver `h3-report.md` §2
+- [x] T019 Evaluar el estado de cada KD contra los resultados: KD-001 (¿mejora M-7 sin degradar M-9/M-8? → comprobado/reducido/refutado), KD-002 (¿se reduce? → reducido; factorial queda como etapa condicional), KD-003 y KD-004 (no analizados — motivo: datos reales / otro dominio) [CA-6] — KD-001 y KD-002 → Reduced; KD-003/KD-004 no analizados
+- [x] T020 Documentar hallazgos H021+ en `research/hallazgos.md` con prueba/refutación de HYP-011-01 — H021, H022
+- [x] T021 Registrar decisiones nuevas en `research/decisiones.md` (método seleccionado, criterio pre-registrado, alcance, secuenciador) — D030
+- [x] T022 Actualizar `research/evidence-matrix.md` (hallazgos, decisiones, estado de KD-001–004) — actualizado
+- [x] T023 Registrar M-11 (tiempo de cómputo del ordenador) para decidir la viabilidad operacional del método — M-11 en `h2-report.md`/`h3-report.md` (2-opt 0.0146 s; Or-opt 0.0468 s; BL-S 0.0024 s)
 
 **Checkpoint**: conclusión sobre HYP-011-01 con datos; criterio aplicado mecánicamente; KD-001–004 con estado registrado.
 

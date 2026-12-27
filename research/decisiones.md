@@ -607,3 +607,13 @@ donde `d` es la distancia de la **matriz activa** (vial si está disponible, geo
 **Impacto**: El veredicto de HYP-011-01 se aplicará mecánicamente sin re-interpretación post-hoc; los resultados con terminación no convergida no podrán presentarse como óptimos locales. Cualquier cambio del criterio o de los parámetros tras la corrida invalida el pre-registro.
 
 **Fecha**: 2026-12-26
+
+## D030 — Resultado H3 de SPEC-011: HYP-011-01 no confirmada (H0 documentada), sin secuenciador seleccionado; KD-001/KD-002 pasan a Reduced
+
+**Decisión**: Se aplica mecánicamente el criterio pre-registrado v2 (D029) sobre la evidencia H2 y se documenta que **ningún secuenciador supera el criterio**: `qualifying_metrics=[]`, `verdict=h0_documented`, sin ganador ni selección formal. No se integra ningún secuenciador a producción. **KD-001 y KD-002 pasan de Open a Reduced**; KD-003 y KD-004 permanecen Open (no analizados en esta SPEC por alcance). El experimento factorial asignación × secuenciador (KD-002 etapa 2) **no se ejecuta automáticamente**: la evidencia actual (efecto modesto y consistente de M-9 ~5% sobre una única asignación B3, sin criterio cumplido) no justifica por sí sola una nueva corrida factorial; queda como etapa condicional si se decide perseguir la interacción o generalizar el efecto a otras asignaciones.
+
+**Contexto**: SPEC-011 H2 comparó BL-S, 2-opt y Or-opt sobre 10 instancias viales con asignación B3 congelada (30 corridas). Resultados: M-9 media 568.4463 (BL-S), 540.1576 (2-opt, +4.98%, consistencia 10/10), 540.1188 (Or-opt, +4.98%, 10/10); M-7 media 0.2742 (BL-S), 0.2662 (2-opt, +2.93%, 7/10), 0.2724 (Or-opt, +0.65%, 4/10); M-8 media 0.925 en los tres (guard OK, 10/10 no peores). 2-opt converge 40/40 rutas; Or-opt 26/40 (12 max_passes, 2 max_evaluations); M-11 medio 0.0146 s vs 0.0468 s (BL-S 0.0024 s). Prechecks H3: cálculos de umbral/consistencia sobre fracciones sin redondear (redondeo solo de presentación; frontera 7/10 verificada); direcciones M-7/M-8/M-9 idénticas a SPEC-010. La verificación visual D028 queda pendiente para H4 (T030).
+
+**Impacto**: HYP-011-01 no se confirma en este dominio bajo el criterio; la conclusión pública debe limitarse a mejora descriptiva de M-9 (~5%) sin degradar M-8 y mejora pequeña de M-7. El trade-off M-7 ↔ M-8/M-9 persiste (KD-001 Reduced). La incertidumbre sobre el ranking de asignaciones con secuenciador optimizado permanece (KD-002 Reduced). Las definiciones de M-7/M-8/M-9 y los presupuestos de búsqueda no se modifican. Próxima investigación: H4 (cierre documental y verificación visual D028) y, si se decide, función objetivo multi-criterio o factorial condicional.
+
+**Fecha**: 2026-12-26

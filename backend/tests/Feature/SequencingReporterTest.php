@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Experimental\Report\ComparisonReporter;
 use App\Experimental\Report\SequencingReporter;
 use App\Experimental\Sequencer\SequencerRegistry;
 use App\Models\SequencingRun;
@@ -87,6 +88,51 @@ class SequencingReporterTest extends TestCase
 
         $this->assertSame('selected', $report['selection_summary']['verdict']);
         $this->assertSame('Or-opt', $report['selection_summary']['selected_method']);
+    }
+
+    public function test_reporter_uses_unrounded_values_for_threshold_and_rounds_only_for_display(): void
+    {
+        $this->seedMethod('BL-S', fn (int $seed) => ['M-7' => 0.30, 'M-8' => 0.90, 'M-9' => 100.0, 'M-11' => 0.001]);
+        // 9.999% real → se muestra 10.0% redondeado, pero el umbral (10%) NO se cumple sin redondear.
+        $this->seedMethod('2-opt', fn (int $seed) => ['M-7' => 0.30, 'M-8' => 0.90, 'M-9' => 90.001, 'M-11' => 0.01]);
+
+        $verdict = $this->reporter()->build('vial', ['BL-S', '2-opt'])['selection_verdict']['2-opt'];
+        $m9 = $verdict['metric_evaluation']['M-9'];
+
+        $this->assertEqualsWithDelta(10.0, $m9['improvement_percent'], 1e-9);
+        $this->assertFalse($m9['threshold_met']);
+        $this->assertFalse($m9['qualifies']);
+        $this->assertFalse($verdict['passes']);
+    }
+
+    public function test_reporter_consistency_boundary_7_of_10_passes(): void
+    {
+        $this->seedMethod('BL-S', fn (int $seed) => ['M-7' => 1.0, 'M-8' => 0.90, 'M-9' => 100.0, 'M-11' => 0.001]);
+        // media 0.8 (20% mejor); estrictamente mejor en 7/10 exactamente (consistencia 70%).
+        $this->seedMethod('2-opt', function (int $seed) {
+            $m7 = $seed <= 107 ? 0.5 : 1.5;
+
+            return ['M-7' => $m7, 'M-8' => 0.90, 'M-9' => 100.0, 'M-11' => 0.01];
+        });
+
+        $verdict = $this->reporter()->build('vial', ['BL-S', '2-opt'])['selection_verdict']['2-opt'];
+        $m7 = $verdict['metric_evaluation']['M-7'];
+
+        $this->assertSame(0.7, $m7['consistency_fraction']);
+        $this->assertTrue($m7['consistency_met']);
+        $this->assertTrue($m7['threshold_met']);
+        $this->assertTrue($m7['qualifies']);
+        $this->assertSame(['M-7'], $verdict['qualifying_metrics']);
+        $this->assertTrue($verdict['passes']);
+    }
+
+    public function test_reporter_directions_match_spec010(): void
+    {
+        $spec010 = (new \ReflectionClass(ComparisonReporter::class))->getConstant('METRIC_DIRECTION');
+        $sequencing = (new \ReflectionClass(SequencingReporter::class))->getConstant('METRIC_DIRECTION');
+
+        $this->assertSame($spec010, $sequencing);
+        $this->assertSame(['M-7' => 'lower', 'M-8' => 'higher', 'M-9' => 'lower'], $sequencing);
     }
 
     private function reporter(): SequencingReporter

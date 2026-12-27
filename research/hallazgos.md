@@ -310,3 +310,40 @@ Todos los hallazgos H001–H006 del baseline (modo geodésico) fueron re-evaluad
 3. M-7 revela un trade-off estructural: asignar para minimizar recorrido (savings/vecindad) concentra tiempo en pocas rutas; los baselines (especialmente BL-C, CV 0.058) son excepcionalmente balanceados porque asignan por cercanía al depósito/cluster sin considerar costo de tour.
 
 **Preguntas que responde**: PI-019, HYP-010-01.
+
+## H021
+
+**Enunciado**: Bajo asignación B3 congelada y benchmark vial (10 instancias), 2-opt y Or-opt reducen M-9 aproximadamente 4.98% con consistencia 10/10 y sin degradar M-8 (media 0.925 igual a BL-S; 10/10 no peores), pero no alcanzan el umbral pre-registrado de 10% en M-9 y M-7 (+2.93% 2-opt; +0.65% Or-opt): ningún método califica → HYP-011-01 no se confirma (H0 documentada).
+
+**Evidencia**: SPEC-011 H2/H3, reporte `sequencing_vial_20261227_010133.json` (30 corridas: BL-S, 2-opt, Or-opt × 10 instancias, vial; asignación B3 congelada):
+- M-9 media: BL-S 568.4463, 2-opt 540.1576, Or-opt 540.1188 km (I: 2-opt +4.98%, Or-opt +4.98%; consistencia 10/10 ambos).
+- M-7 media: BL-S 0.2742, 2-opt 0.2662 (+2.93%, cons. 7/10), Or-opt 0.2724 (+0.65%, cons. 4/10).
+- M-8 media: 0.925 en los tres (guard M-8 OK; 10/10 instancias no peores).
+- Criterio v2 congelado (`experimental.sequencer_selection`): `qualifying_metrics=[]`; `verdict=h0_documented`; sin selección formal.
+
+**Impacto**:
+1. El ordenamiento intra-ruta produce una mejora descriptiva consistente (~5% de distancia) sobre B3, pero insuficiente para superar el criterio pre-registrado; no se declara ganador.
+2. La mejora de M-7 es pequeña y no alcanza el umbral: el trade-off M-7 ↔ M-8/M-9 no se resuelve (KD-001 pasa a Reduced).
+3. 2-opt muestra mejor comportamiento descriptivo en M-7 (7/10 vs 4/10) que Or-opt, aunque el criterio no permite seleccionar.
+4. En futuras publicaciones debe decirse "ambos redujeron la distancia ~5% bajo las condiciones evaluadas", no que fueron mejores algoritmos en general.
+
+**Preguntas que responde**: PI-019 (extensión SPEC-011), HYP-011-01, KD-001.
+
+---
+
+## H022
+
+**Enunciado**: Bajo los presupuestos congelados (`max_passes=25`, `max_evaluations=250000`), 2-opt converge en 40/40 rutas mientras Or-opt no converge en 14/40 (12 `max_passes`, 2 `max_evaluations`), y su costo computacional es mayor (M-11 medio 0.0468 s vs 0.0146 s de 2-opt; BL-S 0.0024 s) sin ventaja agregada en M-9 (~4.98% ambos).
+
+**Evidencia**: SPEC-011 H2/H3, `search_diagnostics` del reporte `sequencing_vial_20261227_010133.json`:
+- 2-opt: 40 rutas, converged 40, max_passes 0, max_evaluations 0; evaluaciones totales 588,480 (media 14,712; máx 46,500); pasadas totales 123.
+- Or-opt: 40 rutas, converged 26, max_passes 12, max_evaluations 2; evaluaciones totales 3,763,260 (media 94,081.5; máx 250,000); pasadas totales 651.
+- M-11 (tiempo de `sequence()` por instancia): media BL-S 0.0024 s, 2-opt 0.0146 s, Or-opt 0.0468 s; tiempo total de corrida 1.2936 s.
+- Determinismo verificado: 30 corridas × 2 ejecuciones idénticas en tours/M-1..M-10/diagnóstico (M-11 excluido).
+
+**Impacto**:
+1. La comparación mide calidad de solución bajo un presupuesto de búsqueda definido, no optimalidad ni convergencia garantizada; los resultados de Or-opt deben interpretarse junto a su diagnóstico de terminación.
+2. Or-opt no ofrece ventaja agregada en M-9 frente a 2-opt en este dominio y tiene mayor costo y terminaciones no convergentes; 2-opt es más favorable en M-7 y en determinismo de terminación (descriptivo, no selección formal).
+3. El diagnóstico de terminación por ruta debe persistirse en la evidencia (H2) y ser observable vía SPEC-012 (D028); no se ajustan presupuestos post-hoc.
+
+**Preguntas que responde**: PI-019 (extensión SPEC-011), T023 (M-11), KD-002.

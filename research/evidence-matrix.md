@@ -9,6 +9,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | Pregunta | Experimento | Resultado | Hallazgo | Decisión | Cambio en el sistema |
 |----------|-------------|-----------|----------|----------|----------------------|
 | PI-019 | SPEC-010: grid vial (7 estrategias × 10 instancias, 70 corridas) | Ninguna estrategia supera CA-12; B3-NearestNeighbor mejor descriptivo (M-9=568.45 km, M-8=0.925); trade-off estructural M-7 ↔ M-8/M-9 | H020 | D020, D021, D025–D027 | Harness `AssignmentStrategy` + benchmark congelado; B3 candidato → SPEC-011 |
+| PI-019 | SPEC-011: ordenamiento intra-ruta (BL-S, 2-opt, Or-opt × 10 instancias, 30 corridas; B3 congelada) | M-9 −4.98% ambos (cons. 10/10) sin degradar M-8; M-7 +2.93% (7/10) y +0.65% (4/10); ningún método supera umbral 10% → H0; 2-opt 40/40 converged, Or-opt 26/40 | H021, H022 | D029, D030 | TourSequencer + SequencingReporter + reporte sequencing consumible por SPEC-012 |
 | PI-020 | SPEC-010: M-12 por instancia (`comparison_vial_*.json`) | Seeds 102/103 proyección casi nula (< 75 m); seeds 105–110 media 1.0–1.8 km (máx. > 10 km); seed 101 media 2.2 km, P95 3.3 km | H018, H019 | D023 | Proyección única `/nearest` previa a la matriz vial (D023) + control M-12 |
 | PI-001 | SPEC-003: Evaluaciones 2,4,6 | Ruta más corta (B) no es la más equilibrada | H001 | D001 | Datasets sintéticos deterministas (motor de evaluación) |
 | PI-002 | SPEC-004: Exp001 | — | H004 | — | — |
@@ -35,8 +36,8 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 
 | ID | Tipo | Fuente | Evidencia |
 |----|------|--------|-----------|
-| KD-001 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010, H020, trade-off M-7↔M-8/M-9 sin resolver |
-| KD-002 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010, B2 vs B3, acoplamiento estrategia-secuenciador sin cuantificar |
+| KD-001 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010 H020 + SPEC-011 H021, trade-off M-7↔M-8/M-9 reducido no resuelto |
+| KD-002 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010 B2 vs B3 + SPEC-011 H021/H022, acoplamiento estrategia-secuenciador reducido no cuantificado |
 | KD-003 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010, benchmark sintético, PI-015/PI-005 |
 | KD-004 | Knowledge Debt | `research/knowledge-debt.md` | SPEC-010, dominio Valparaíso, PI-013/PI-014 |
 | H001 | Hallazgo | `research/hallazgos.md` | SPEC-003, Evaluaciones 2,4,6 |
@@ -104,6 +105,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | D027 | Decisión | `research/decisiones.md` | SPEC-010 — Selección por estrategia, veredicto mecánico; ninguna pasa CA-12 (H0) |
 | D028 | Decisión | `research/decisiones.md` | SPEC-012 — Observabilidad experimental; todo experimento con evidencia debe ser observable (D028) |
 | D029 | Decisión | `research/decisiones.md` | SPEC-011 — Criterio pre-registrado/congelado H2 + diagnóstico de búsqueda por ruta |
+| D030 | Decisión | `research/decisiones.md` | SPEC-011 — H3: HYP-011-01 no confirmada (H0); sin selección; KD-001/KD-002 Reduced; factorial no automático |
 | BUG-001 | Bug | `research/bugs.md` | Exp001 modificado por `experiments:sync` — inmutable agregado |
 | BUG-002 | Bug | `research/bugs.md` | Mapa sin geometría vial OSRM — RESUELTO (SPEC-007) |
 | BUG-003 | Bug | `research/bugs.md` | Falta selector visual geodésico/vial — RESUELTO (SPEC-007) |
@@ -143,6 +145,8 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | H018 | SPEC-010 — Snapping implícito de OSRM colapsa puntos fuera de la red vial (0–28% entregas con vial < geodésica) |
 | H019 | SPEC-010 — Instancias sin zonas sin cobertura (seeds 102–104) producen matrices viales coherentes |
 | H020 | SPEC-010 — Ninguna estrategia supera CA-12 en el grid vial válido; se documenta H0 |
+| H021 | SPEC-011 — 2-opt/Or-opt M-9 −4.98% consistente 10/10 sin degradar M-8; M-7 +2.93%/+0.65% <10%; ningún método califica (H0) |
+| H022 | SPEC-011 — 2-opt converge 40/40; Or-opt 26/40 (12 max_passes, 2 max_evaluations); M-11 0.0146s vs 0.0468s |
 
 ## Matriz Pregunta → Hallazgos → Contribución
 
@@ -166,7 +170,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | PI-016 | H012, H013, H014, H015 | — |
 | PI-017 | H013, H015, H016, H017 | — |
 | PI-018 | H017 | — |
-| PI-019 | H001, H005, H006, H007–H010, H012, H018–H020 | — |
+| PI-019 | H001, H005, H006, H007–H010, H012, H018–H022 | — |
 | PI-020 | H018, H019 | — |
 
 ## Knowledge Debt
@@ -175,8 +179,8 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 
 | ID | PI origen | Estado | Evidencia | Insuficiencia | Próxima evidencia esperada |
 |----|-----------|--------|-----------|---------------|----------------------------|
-| KD-001 | PI-019 | Open | H020: todas mejoran M-9/M-8, todas empeoran M-7 | No responde si existe estrategia/función objetivo que mejore balance y costo simultáneamente | SPEC-011 / función multi-objetivo |
-| KD-002 | PI-019 | Open | B3 (geométrico) > B2 (vial) en M-9 | No cuantifica cuánto aporta la estrategia vs el secuenciador | SPEC-011 (reduce) → experimento factorial asignación × secuenciador |
+| KD-001 | PI-019 | Reduced | H020 + H021: M-9 −4.98% (10/10) sin degradar M-8; M-7 +2.93%/+0.65% (<10%) | No elimina el trade-off; falta función objetivo multi-criterio | Función objetivo multi-criterio / restricción explícita de balance |
+| KD-002 | PI-019 | Reduced | H021/H022: efecto del secuenciador aislado sobre B3 fija; no ranking ni interacción A×B | No cuantifica cuánto aporta la estrategia vs el secuenciador | Factorial asignación × secuenciador (condicional, no automático) |
 | KD-003 | PI-015, PI-005 | Open | Harness válido sobre benchmark sintético | No demuestra resultados con datos reales de operación | Datos reales / BL-O |
 | KD-004 | PI-013, PI-014 | Open | Resultados válidos en Gran Valparaíso | No responde si generaliza a otra morfología vial | Segundo dominio / otro grafo OSRM |
 
@@ -186,10 +190,10 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 
 | Tipo | Total | Pendientes |
 |------|-------|------------|
-| Hallazgos | 20 (H001–H020) | — |
+| Hallazgos | 22 (H001–H022) | — |
 | Preguntas | 20 (PI-001–PI-020) | PI-013, PI-014, PI-015, PI-018 investigación futura; PI-016, PI-017 respondidas parcialmente; PI-019, PI-020 cerradas (SPEC-010) |
-| Decisiones | 29 (D001–D029) | — |
+| Decisiones | 30 (D001–D030) | — |
 | Contribuciones | 5 (C001–C005) | — |
 | Validaciones | 6 (V001–V006) | — |
-| Knowledge Debt | 4 (KD-001–KD-004) | KD-001 Open, KD-002 Open, KD-003 Open, KD-004 Open |
+| Knowledge Debt | 4 (KD-001–KD-004) | KD-001 Reduced, KD-002 Reduced, KD-003 Open, KD-004 Open |
 | Bugs | 9 (BUG-001—BUG-009) | Todos cerrados |

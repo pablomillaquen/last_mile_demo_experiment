@@ -97,8 +97,8 @@ Cada SPEC que toca un KD debe registrar, en su documento técnico de cierre, el 
 
 | KD | Estado | Evidencia | Próxima evidencia esperada |
 |----|--------|-----------|----------------------------|
-| KD-001 | Open | H020, `comparison_vial_20260802_004049.json` | SPEC-011 (ordenamiento intra-ruta) / función objetivo multi-criterio |
-| KD-002 | Open | B3 > B2 en M-9 (technical-report §10.2) | SPEC-011 (reduce) → experimento factorial asignación × secuenciador |
+| KD-001 | Reduced | H021, `sequencing_vial_20261227_010133.json`: M-9 −4.98% (cons. 100%) sin degradar M-8; M-7 +2.93%/+0.65% (<10%) | Función objetivo multi-criterio / restricción explícita de balance |
+| KD-002 | Reduced | H021/H022, `sequencing_vial_20261227_010133.json`: efecto del secuenciador aislado sobre B3 fija (10 instancias) | Experimento factorial asignación × secuenciador (condicional; no automático) |
 | KD-003 | Open | Harness + T018 (matriz vial 300×300 batch+caché) | Datos reales de operación (S4 / BL-O) |
 | KD-004 | Open | Resultados Gran Valparaíso (D006, D021) | Segundo dominio / otro grafo OSRM (PI-013/PI-014) |
 
@@ -108,23 +108,24 @@ Cada SPEC que toca un KD debe registrar, en su documento técnico de cierre, el 
 
 - **PI de origen**: PI-019.
 - **Experimento**: SPEC-010, grid vial (7 estrategias × 10 instancias, 70 corridas).
-- **Evidencia actual**: H020, reporte `comparison_vial_20260802_004049.json` — todas las estrategias mejoran M-9 (−29–32%) y M-8, pero todas empeoran M-7 (−341% a −525%). Ninguna pasa CA-12.
-- **Insuficiencia**: SPEC-010 demuestra *que* el trade-off existe, pero **no responde** la pregunta de negocio: ¿existe una estrategia (o una función objetivo multi-criterio) capaz de mejorar simultáneamente balance temporal y costo vial? Ese espacio de soluciones no fue explorado.
-- **Próxima evidencia esperada**: **SPEC-011 (ordenamiento intra-ruta)** evalúa si reemplazar el secuenciador neutro reduce el trade-off manteniendo M-9/M-8; la investigación de funciones objetivo compuestas / restricción dura de balance queda como SPEC posterior.
+- **Evidencia actual**: H020 (SPEC-010: las estrategias mejoran M-9/M-8 pero empeoran M-7; ninguna pasa CA-12) y H021 (SPEC-011: sobre B3 congelada, 2-opt y Or-opt reducen M-9 ~4.98% con consistencia 10/10 y sin degradar M-8; M-7 mejora solo +2.93% (2-opt, cons. 7/10) y +0.65% (Or-opt, cons. 4/10), por debajo del umbral 10%).
+- **Insuficiencia**: SPEC-011 muestra que el ordenamiento intra-ruta reduce costo sin dañar factibilidad, pero **no elimina el trade-off** ni responde la pregunta de negocio: ¿existe una estrategia o función objetivo multi-criterio capaz de mejorar simultáneamente balance temporal y costo vial? La mejora de M-7 es pequeña y no alcanza el umbral pre-registrado.
+- **Próxima evidencia esperada**: investigación de funciones objetivo compuestas / restricción dura de balance (SPEC posterior).
 - **Impacto**: Alta — el trade-off es la barrera para llevar la asignación automática a producción.
-- **Estado**: Open.
+- **Estado**: Reduced (SPEC-011, H021).
 
 ### KD-002 — Acoplamiento estrategia-secuenciador no cuantificado
 
 - **PI de origen**: PI-019 (sub-pregunta emergente del análisis de resultados).
 - **Experimento**: SPEC-010, grid vial + análisis comparativo B2 vs B3 (technical-report §10.2).
-- **Evidencia actual**: B3-NearestNeighbor (geométrico) supera a B2-ClarkeWright (vial) en M-9 (568.45 vs 593.80 km). Hipótesis explicativa: el secuenciador neutro usa nearest-neighbor, la misma heurística de B3, lo que "pre-alinea" sus rutas con la medición.
-- **Insuficiencia**: la evidencia muestra *que* existe acoplamiento, pero **no cuantifica** cuánto explica la estrategia vs cuánto explica el secuenciador. No hay experimento que aísle los dos factores (e.g., medir B2 y B3 con un secuenciador optimizado).
+- **Evidencia actual**: B3-NearestNeighbor (geométrico) supera a B2-ClarkeWright (vial) en M-9 (568.45 vs 593.80 km). Hipótesis explicativa: el secuenciador neutro usa nearest-neighbor, la misma heurística de B3, lo que "pre-alinea" sus rutas con la medición. SPEC-011 (H021/H022) aisló el efecto del secuenciador sobre B3 fija: 2-opt/Or-opt reducen M-9 ~4.98% (10/10 instancias) sin degradar M-8; 2-opt converge 40/40 y Or-opt 26/40.
+- **Insuficiencia**: la evidencia muestra *que* existe acoplamiento y cuantifica el efecto del secuenciador solo sobre B3, pero **no cuantifica** cuánto explica la estrategia vs cuánto explica el secuenciador ni si el ranking de asignaciones cambia al variar el secuenciador (no hay experimento factorial A×B).
+- **Evaluación H3 (SPEC-011)**: el efecto observado sobre B3 es modesto (~5% en M-9) y no cumple el criterio de selección; la evidencia actual **no justifica por sí sola ejecutar el factorial**. La etapa 2 sigue condicional: resolvería si el ranking de estrategias de asignación cambia con un secuenciador optimizado (efectos A, B e interacción A×B).
 - **Acción futura (primera etapa)**: **SPEC-011** aborda parcialmente este KD al aislar el efecto del ordenamiento intra-ruta (2-opt/Or-opt/NN optimizado) sobre la estrategia seleccionada (B3). Esto responde si *reemplazar el secuenciador neutro* por heurísticas de optimización cambia el resultado — pero **no** responde si el ranking de asignaciones (A/B) cambia al variar el secuenciador.
 - **Acción futura (segunda etapa, condicional)**: si SPEC-011 muestra cambios relevantes, una **SPEC posterior (posterior a SPEC-011; p.ej. SPEC-013)** debe ejecutar un diseño factorial **estrategia de asignación × secuenciador** (7×3 o superior, tabla factorial completa) para cuantificar el efecto de A, el efecto de B y la interacción A×B, cerrando completamente el KD. Esta segunda etapa no es automática: su necesidad depende de los resultados de SPEC-011.
-- **Trazabilidad**: SPEC-010 descubre la deuda → SPEC-011 reduce la incertidumbre → SPEC factorial (si es necesaria) elimina la deuda.
+- **Trazabilidad**: SPEC-010 descubre la deuda → SPEC-011 reduce la incertidumbre (H021/H022) → SPEC factorial (condicional, no automática) eliminaría la deuda.
 - **Impacto**: Media — condiciona la interpretación del ranking de SPEC-010 y la elección del secuenciador en SPEC-011.
-- **Estado**: Open.
+- **Estado**: Reduced (SPEC-011, H021/H022).
 
 ### KD-003 — Validación con benchmark real (más allá del sintético)
 
@@ -150,6 +151,6 @@ Cada SPEC que toca un KD debe registrar, en su documento técnico de cierre, el 
 
 | Tipo | Total | Pendientes |
 |------|-------|------------|
-| Knowledge Debt | 4 (KD-001–KD-004) | KD-001 Open, KD-002 Open, KD-003 Open, KD-004 Open |
+| Knowledge Debt | 4 (KD-001–KD-004) | KD-001 Reduced, KD-002 Reduced, KD-003 Open, KD-004 Open |
 
 *Los KD se cierran cuando la evidencia de una SPEC posterior los resuelve, refuta o archiva (patrón KD → nueva SPEC → evidencia). El ciclo de vida completo y la regla de revisión periódica están definidos en la sección "Ciclo de vida".*
