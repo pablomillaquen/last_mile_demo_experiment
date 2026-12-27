@@ -133,6 +133,43 @@ class TourSequencerTest extends TestCase
         }
     }
 
+    public function test_search_diagnostics_are_exposed_for_optimized_sequencers(): void
+    {
+        $rows = $this->frozenRows();
+        $row = $rows[101];
+        $instance = $this->instanceForSeed(101);
+        $matrix = DistanceMatrix::geodesic($instance);
+        $assignment = $row['assignment'];
+        $registry = app(SequencerRegistry::class);
+        $allowed = ['converged', 'max_passes', 'max_evaluations'];
+
+        foreach (['2-opt', 'Or-opt'] as $name) {
+            $result = $registry->make($name)->sequence($instance, $matrix, $assignment);
+            $maxPasses = (int) config("experimental.sequencers.{$name}.params.max_passes");
+
+            foreach ($result as $routeId => $route) {
+                $this->assertArrayHasKey('search', $route, "{$name}: ruta {$routeId} debe exponer diagnóstico");
+                $search = $route['search'];
+                $this->assertContains($search['termination'], $allowed);
+                $this->assertIsInt($search['passes']);
+                $this->assertIsInt($search['evaluations']);
+                $this->assertGreaterThanOrEqual(0, $search['passes']);
+                $this->assertGreaterThanOrEqual(0, $search['evaluations']);
+                $this->assertLessThanOrEqual($maxPasses, $search['passes']);
+            }
+        }
+
+        // Presupuesto mínimo: la terminación debe reflejar max_evaluations.
+        foreach (['2-opt' => TwoOptSequencer::class, 'Or-opt' => OrOptSequencer::class] as $name => $class) {
+            $result = (new $class(['max_evaluations' => 1]))->sequence($instance, $matrix, $assignment);
+            $searches = array_column($result, 'search');
+            $this->assertContains('max_evaluations', array_column($searches, 'termination'), "{$name} debe reportar max_evaluations");
+            foreach ($searches as $search) {
+                $this->assertLessThanOrEqual(1, $search['evaluations']);
+            }
+        }
+    }
+
     /** @return array<int, array<string, mixed>> */
     private function frozenRows(): array
     {

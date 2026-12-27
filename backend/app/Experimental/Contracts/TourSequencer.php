@@ -25,7 +25,7 @@ interface TourSequencer
 
     /**
      * @param array<string, array<int, int>> $assignment route_id => [delivery_id]
-     * @return array<string, array{route_id:string, tour:array<int,int>, distance_km:float, duration_min:?float}>
+     * @return array<string, array{route_id:string, tour:array<int,int>, distance_km:float, duration_min:?float, search?:array{termination:string, passes:int, evaluations:int}}>
      */
     public function sequence(Instance $instance, DistanceMatrix $distances, array $assignment): array;
 }

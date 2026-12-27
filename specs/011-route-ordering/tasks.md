@@ -56,8 +56,8 @@ description: "Task list for SPEC-011: Ordenamiento intra-ruta (VRP) sobre la est
 
 - [ ] T013 Comando `experimental:sequence` (o extensión del report) — ejecuta cada método × 10 instancias sobre la asignación B3 y persiste corridas con metadata `sequencer` [CA-3]
 - [ ] T014 Verificar determinismo de corrida completa: dos ejecuciones → resultados idénticos [CA-4]
-- [ ] T015 Extender `ComparisonReporter` (o crear variante) — agregados (media/mediana/desviación) por método, anclas BL-S, aplicación del criterio pre-registrado (umbral + consistencia ≥70%) [CA-5]
-- [ ] T016 Generar reporte completo y persistir artefactos (json/csv) en `storage/app/experimental/` versionados [CA-5]
+- [ ] T015 Extender `ComparisonReporter` (o crear variante) — agregados (media/mediana/desviación) por método, anclas BL-S, aplicación del criterio pre-registrado (`experimental.sequencer_selection`), diagnóstico de búsqueda por ruta/método (`termination`, `passes`, `evaluations`) y metadata del secuenciador [CA-5, CA-7]
+- [ ] T016 Generar reporte completo y persistir artefactos (json/csv) en `storage/app/experimental/` versionados, incluyendo el diagnóstico de búsqueda y compatible con la API de SPEC-012 (T029; D028) [CA-5, CA-7]
 - [ ] T029 Asegurar que el reporte comparativo de SPEC-011 sea consumible por la API de SPEC-012 (`/api/experimental/reports`): schema compatible o extensión del contrato de observabilidad sin romper los reportes de SPEC-010 [CA-7, D028]
 
 **Checkpoint**: grid completo (métodos × 10 instancias) ejecutado y reporte comparativo con anclas BL-S generado.

@@ -116,22 +116,24 @@ return [
     ],
 
     /*
-    | Criterio de comparación pre-registrado para H2 (SPEC-011, CA-5).
-    | Propuesta documentada en specs/011-route-ordering/h2-criterion.md antes
-    | de ejecutar la corrida comparativa. No re-ajustar tras ver resultados.
-    | - Mejora primaria: I_m >= threshold en al menos required_primary_metrics
-    |   de primary_metrics (M-9/M-7).
-    | - Consistencia: >= consistency_percent en cada métrica reclamada.
-    | - Guard: no degradación de la media en non_degradation_metrics (M-8).
-    | - Desempate si >1 método pasa: mayor I_m en el orden de tie_break.
+    | Criterio de comparación pre-registrado y congelado para H2 (SPEC-011, CA-5).
+    | Detalle operativo en specs/011-route-ordering/h2-criterion.md (congelado
+    | 2026-12-26). No re-ajustar tras ver resultados.
+    | - improvement_metrics M-9/M-7 se evalúan siempre (sin "claimed" mutable).
+    | - Una métrica califica si I_m >= threshold_percent Y consistency_m >=
+    |   consistency_percent; requiere required_qualifying_metrics calificadas.
+    | - Guard: no degradación de la media en guard_metrics (M-8).
+    | - Informacional: informational_metrics (M-11) no decide.
+    | - Desempate si ambos métodos pasan: mayor I_m en el orden de tie_break.
     */
     'sequencer_selection' => [
         'baseline' => 'BL-S',
         'threshold_percent' => 10,
-        'primary_metrics' => ['M-9', 'M-7'],
-        'required_primary_metrics' => 1,
         'consistency_percent' => 70,
-        'non_degradation_metrics' => ['M-8'],
+        'improvement_metrics' => ['M-9', 'M-7'],
+        'required_qualifying_metrics' => 1,
+        'guard_metrics' => ['M-8'],
+        'informational_metrics' => ['M-11'],
         'tie_break' => ['M-9', 'M-7'],
     ],
 ];

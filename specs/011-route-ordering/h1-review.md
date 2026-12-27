@@ -81,52 +81,61 @@ entre vehículos. Verificado en `TourSequencerTest` y en la prueba vial: para ca
 ruta, el conjunto (ordenado) de `idAt(tour)` coincide exactamente con los
 `delivery_ids` asignados; los keys de ruta se preservan.
 
-## 5. Presupuesto de búsqueda — limitación identificada
+## 5. Presupuesto de búsqueda (revisión original + adenda 2026-12-26)
 
-**Estado actual**: el motivo de terminación **no se puede identificar desde la
-API**: `TwoOptSequencer`/`OrOptSequencer::sequence()` devuelven solo tour,
-distancia y duración; los contadores de pasadas/evaluaciones y el motivo de salida
-se descartan al retornar. El contrato `TourSequencer` no lo expone.
+**Estado en la revisión original (2026-12-20)**: el motivo de terminación **no se
+podía identificar desde la API**: `TwoOptSequencer`/`OrOptSequencer::sequence()`
+devolvían solo tour, distancia y duración; los contadores de pasadas/evaluaciones y
+el motivo de salida se descartaban al retornar.
 
-**Diagnóstico con réplica fiel** (misma lógica de bucles; validada contra los tours
-reales del `OrOptSequencer` en 16 rutas de 4 seeds: 0 discrepancias), usando los
-parámetros actuales (`max_passes=25`, `max_evaluations=250000`) y las 10 matrices
-viales:
+**Diagnóstico de la revisión original (réplica)**: reportó 2-opt 40/40 converged;
+Or-opt 9 converged, 2 max_passes, 29 max_evaluations. **CORRECCIÓN
+(2026-12-26)**: esa réplica inicial contenía un error de conteo. La implementación
+instrumentada posterior, validada tour-a-tour contra la versión anterior en las 40
+rutas (0 discrepancias de tour y de diagnóstico), da:
 
 | Método | converged | max_passes | max_evaluaciones | total rutas |
 |---|---|---|---|---|
 | 2-opt | 40 | 0 | 0 | 40 |
-| Or-opt | 9 | 2 | **29** | 40 |
+| Or-opt | 26 | 12 | 2 | 40 |
 
-**Impacto**: con el presupuesto actual, la mayoría de rutas de Or-opt terminan
-por **agotamiento de `max_evaluations`**, no por convergencia local. Si H2 no
-registra el motivo:
-- el reporte no podría distinguir una solución local estable de una solución
-  truncada por presupuesto;
-- la comparación podría atribuir a "método Or-opt" un resultado que depende del
-  límite de búsqueda (parámetro técnico, no del método);
-- sería una limitación de validez de constructo/documentación.
+Conclusión mantenida en lo cualitativo: **14 de 40 rutas de Or-opt no convergen**
+(12 alcanzan `max_passes` y 2 `max_evaluations`), por lo que el motivo de
+terminación debe registrarse y no puede presentarse como convergencia local. La
+magnitud anterior (29 por `max_evaluations`) era incorrecta.
 
-**Propuesta mínima (pendiente de aprobación, no aplicada)**:
-1. Exponer metadatos de búsqueda por ruta en el resultado (p. ej. `search`:
-   `termination` ∈ `converged|max_passes|max_evaluations`, `passes`,
-   `evaluations`) o un accesor `lastDiagnostics()`; no cambia tours ni métricas.
-2. Decidir antes de H2 si se mantiene `max_evaluations=250000` (registrando
-   terminación por presupuesto) o se aumenta (p. ej. para permitir convergencia de
-   Or-opt); cualquier cambio debe re-congelarse en `config/experimental.php`
-   antes de la corrida. Si se mantiene, H2 debe reportar terminación y no
-   presentar el resultado como óptimo/local convergido.
+**Impacto original (sigue aplicando)**: si H2 no registra el motivo, el reporte no
+puede distinguir una solución local estable de una truncada por presupuesto; la
+comparación podría atribuir a "método Or-opt" un resultado que depende del límite
+de búsqueda; sería una limitación de validez de constructo/documentación.
+
+**Decisión y estado (2026-12-26)**: el revisor aprobó mantener los parámetros
+actuales (`max_passes=25`, `max_evaluations=250000`; no se aumenta el presupuesto)
+y exponer el diagnóstico por ruta. Implementado: cada ruta de 2-opt/Or-opt incluye
+`search: {termination, passes, evaluations}`, con `termination` ∈
+`converged | max_passes | max_evaluations`; no cambió ningún tour, métrica ni
+asignación. El diagnóstico debe persistirse en los artefactos/reporte de H2 y ser
+observable conforme a D028 (SPEC-012).
 
 ## 6. Restricciones y evidencia
 
 - No se ejecutó H2; no se escribió en `assignment_runs` ni en `storage/.../reports`.
 - `baseline:verify`: 13 instancias idénticas; artefacto B3 intacto
   (`62fa256f…`); checksum BD B3 `ad080a6e84292b6495e98f7e5c979cc8` sin cambios.
-- Tests existentes: 15 passed / 335 assertions (sin cambios en esta revisión).
+- Tras implementar el diagnóstico (2026-12-26): **16 tests passed / 435
+  assertions** (4 tests en `TourSequencerTest`, incluido el nuevo test de
+  diagnóstico de búsqueda). Sin cambios en tours, métricas ni parámetros.
 
 ## Archivos de la revisión
 
-- `specs/011-route-ordering/h1-review.md` — este informe.
-- `specs/011-route-ordering/h2-criterion.md` — propuesta de criterio H2.
-- `backend/config/experimental.php` — clave `sequencer_selection` (propuesta).
-- `specs/011-route-ordering/research.md` — referencia al criterio pre-registrado.
+- `specs/011-route-ordering/h1-review.md` — este informe (+ corrección de
+  conteos y estado del diagnóstico).
+- `specs/011-route-ordering/h2-criterion.md` — criterio H2 congelado (v2, sin
+  `claimed` ambiguo).
+- `backend/config/experimental.php` — `sequencer_selection` congelado.
+- `backend/app/Experimental/Sequencer/Optimized/TwoOptSequencer.php` y
+  `OrOptSequencer.php` — diagnóstico `search` por ruta (sin cambiar tours).
+- `backend/tests/Feature/TourSequencerTest.php` — test de diagnóstico.
+- `research/decisiones.md` — D029 (criterio congelado + diagnóstico).
+- `specs/011-route-ordering/research.md` — referencia al criterio congelado.
+- `specs/011-route-ordering/tasks.md` — T015/T016 mencionan diagnóstico y D028.

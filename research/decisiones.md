@@ -597,3 +597,13 @@ donde `d` es la distancia de la **matriz activa** (vial si está disponible, geo
 **Impacto**: Convierte la observabilidad en parte de la trazabilidad experimental, no en una mejora de UX. Establece que el investigador debe poder inspeccionar visualmente la evidencia que sustenta una afirmación experimental. Cualquier nueva SPEC que produzca evidencia comparable hereda esta capacidad.
 
 **Fecha**: 2026-08-20
+
+## D029 — Criterio pre-registrado y congelado para secuenciadores + diagnóstico de búsqueda (SPEC-011 H2)
+
+**Decisión**: El criterio de comparación de secuenciadores para SPEC-011 H2 queda pre-registrado y congelado en `config('experimental.sequencer_selection')` y documentado en `specs/011-route-ordering/h2-criterion.md` (2026-12-26): baseline **BL-S**; **M-9** primaria y **M-7** secundaria evaluadas siempre; una métrica califica si mejora relativa media ≥10% y consistencia ≥70% en sus 10 instancias; se requiere ≥1 métrica calificada; guard **M-8** media ≥ BL-S; **M-11** informativa; desempate M-9 → M-7 y si persiste empate no se fuerza ganador. Se mantienen congelados los parámetros de búsqueda actuales (2-opt/Or-opt: `max_passes=25`, `max_evaluations=250000`; no se aumenta el presupuesto). Los secuenciadores 2-opt y Or-opt exponen por ruta el diagnóstico `search` (`termination` ∈ `converged|max_passes|max_evaluations`, `passes`, `evaluations`), que debe persistirse en artefactos/reporte H2 y ser observable vía SPEC-012 (D028). Las definiciones de M-7/M-8/M-9 se heredan de SPEC-010 sin redefinir.
+
+**Contexto**: La revisión técnica H1 (`specs/011-route-ordering/h1-review.md`) verificó la correspondencia M-9↔`TourCost` y la invariante en las 10 matrices viales, y detectó que el motivo de terminación no estaba expuesto. La réplica inicial sobreestimó el agotamiento de Or-opt; la implementación instrumentada y validada tour-a-tour contra la versión previa (40 rutas, 0 discrepancias) da: 2-opt 40/40 `converged`; Or-opt 26 `converged`, 12 `max_passes`, 2 `max_evaluations` (14/40 no convergen). El revisor aprobó mantener el presupuesto y exponer el diagnóstico.
+
+**Impacto**: El veredicto de HYP-011-01 se aplicará mecánicamente sin re-interpretación post-hoc; los resultados con terminación no convergida no podrán presentarse como óptimos locales. Cualquier cambio del criterio o de los parámetros tras la corrida invalida el pre-registro.
+
+**Fecha**: 2026-12-26

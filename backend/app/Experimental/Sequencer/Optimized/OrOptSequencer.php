@@ -51,7 +51,7 @@ class OrOptSequencer implements TourSequencer
 
     /**
      * @param array<string, array<int, int>> $assignment route_id => [delivery_id]
-     * @return array<string, array{route_id:string, tour:array<int,int>, distance_km:float, duration_min:?float}>
+     * @return array<string, array{route_id:string, tour:array<int,int>, distance_km:float, duration_min:?float, search:array{termination:string, passes:int, evaluations:int}}>
      */
     public function sequence(Instance $instance, DistanceMatrix $distances, array $assignment): array
     {
@@ -59,13 +59,15 @@ class OrOptSequencer implements TourSequencer
         $result = [];
 
         foreach ($baseline as $routeId => $route) {
-            $tour = $this->optimizeRoute($route['tour'], $distances);
+            $optimized = $this->optimizeRoute($route['tour'], $distances);
+            $tour = $optimized['tour'];
             [$distance, $duration] = TourCost::of($distances, $tour);
             $result[(string) $routeId] = [
                 'route_id' => (string) $routeId,
                 'tour' => $tour,
                 'distance_km' => $distance,
                 'duration_min' => $duration,
+                'search' => $optimized['search'],
             ];
         }
 
@@ -74,14 +76,17 @@ class OrOptSequencer implements TourSequencer
 
     /**
      * @param array<int, int> $tour índices [depot, d1, ..., dn, depot]
-     * @return array<int, int>
+     * @return array{tour: array<int, int>, search: array{termination: string, passes: int, evaluations: int}}
      */
     private function optimizeRoute(array $tour, DistanceMatrix $distances): array
     {
         $tour = array_values($tour);
         $m = count($tour) - 2;
         if ($m <= 1) {
-            return $tour;
+            return [
+                'tour' => $tour,
+                'search' => ['termination' => 'converged', 'passes' => 0, 'evaluations' => 0],
+            ];
         }
 
         $lengths = array_values(array_unique(array_map('intval', (array) $this->params['segment_lengths'])));
@@ -89,8 +94,11 @@ class OrOptSequencer implements TourSequencer
         $maxPasses = max(1, (int) $this->params['max_passes']);
         $maxEvaluations = max(1, (int) $this->params['max_evaluations']);
         $evaluations = 0;
+        $passes = 0;
+        $termination = 'converged';
 
         for ($pass = 0; $pass < $maxPasses; $pass++) {
+            $passes++;
             $improved = false;
 
             foreach ($lengths as $length) {
@@ -115,9 +123,11 @@ class OrOptSequencer implements TourSequencer
                     $remainingCount = count($remaining);
 
                     for ($p = 1; $p < $remainingCount; $p++) {
-                        if (++$evaluations > $maxEvaluations) {
-                            return $tour;
+                        if ($evaluations >= $maxEvaluations) {
+                            $termination = 'max_evaluations';
+                            break 3;
                         }
+                        $evaluations++;
 
                         $a = $remaining[$p - 1];
                         $b = $remaining[$p];
@@ -136,11 +146,25 @@ class OrOptSequencer implements TourSequencer
                 }
             }
 
-            if (!$improved) {
+            if ($termination === 'max_evaluations') {
                 break;
+            }
+            if (!$improved) {
+                $termination = 'converged';
+                break;
+            }
+            if ($pass === $maxPasses - 1) {
+                $termination = 'max_passes';
             }
         }
 
-        return $tour;
+        return [
+            'tour' => $tour,
+            'search' => [
+                'termination' => $termination,
+                'passes' => $passes,
+                'evaluations' => $evaluations,
+            ],
+        ];
     }
 }

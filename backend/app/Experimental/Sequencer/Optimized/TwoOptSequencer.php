@@ -49,7 +49,7 @@ class TwoOptSequencer implements TourSequencer
 
     /**
      * @param array<string, array<int, int>> $assignment route_id => [delivery_id]
-     * @return array<string, array{route_id:string, tour:array<int,int>, distance_km:float, duration_min:?float}>
+     * @return array<string, array{route_id:string, tour:array<int,int>, distance_km:float, duration_min:?float, search:array{termination:string, passes:int, evaluations:int}}>
      */
     public function sequence(Instance $instance, DistanceMatrix $distances, array $assignment): array
     {
@@ -57,13 +57,15 @@ class TwoOptSequencer implements TourSequencer
         $result = [];
 
         foreach ($baseline as $routeId => $route) {
-            $tour = $this->optimizeRoute($route['tour'], $distances);
+            $optimized = $this->optimizeRoute($route['tour'], $distances);
+            $tour = $optimized['tour'];
             [$distance, $duration] = TourCost::of($distances, $tour);
             $result[(string) $routeId] = [
                 'route_id' => (string) $routeId,
                 'tour' => $tour,
                 'distance_km' => $distance,
                 'duration_min' => $duration,
+                'search' => $optimized['search'],
             ];
         }
 
@@ -72,29 +74,37 @@ class TwoOptSequencer implements TourSequencer
 
     /**
      * @param array<int, int> $tour índices [depot, d1, ..., dn, depot]
-     * @return array<int, int>
+     * @return array{tour: array<int, int>, search: array{termination: string, passes: int, evaluations: int}}
      */
     private function optimizeRoute(array $tour, DistanceMatrix $distances): array
     {
         $tour = array_values($tour);
         $m = count($tour) - 2; // entregas entre depósito inicial y final
         if ($m <= 2) {
-            return $tour;
+            return [
+                'tour' => $tour,
+                'search' => ['termination' => 'converged', 'passes' => 0, 'evaluations' => 0],
+            ];
         }
 
         $maxPasses = max(1, (int) $this->params['max_passes']);
         $maxEvaluations = max(1, (int) $this->params['max_evaluations']);
         $evaluations = 0;
+        $passes = 0;
+        $termination = 'converged';
         $prefix = $this->reversalPrefix($tour, $distances);
 
         for ($pass = 0; $pass < $maxPasses; $pass++) {
+            $passes++;
             $improved = false;
 
             for ($i = 1; $i <= $m - 1; $i++) {
                 for ($j = $i + 1; $j <= $m; $j++) {
-                    if (++$evaluations > $maxEvaluations) {
-                        return $tour;
+                    if ($evaluations >= $maxEvaluations) {
+                        $termination = 'max_evaluations';
+                        break 2;
                     }
+                    $evaluations++;
 
                     if ($this->delta($tour, $distances, $prefix, $i, $j) < -self::EPSILON) {
                         $segment = array_slice($tour, $i, $j - $i + 1);
@@ -105,12 +115,26 @@ class TwoOptSequencer implements TourSequencer
                 }
             }
 
-            if (!$improved) {
+            if ($termination === 'max_evaluations') {
                 break;
+            }
+            if (!$improved) {
+                $termination = 'converged';
+                break;
+            }
+            if ($pass === $maxPasses - 1) {
+                $termination = 'max_passes';
             }
         }
 
-        return $tour;
+        return [
+            'tour' => $tour,
+            'search' => [
+                'termination' => $termination,
+                'passes' => $passes,
+                'evaluations' => $evaluations,
+            ],
+        ];
     }
 
     /**

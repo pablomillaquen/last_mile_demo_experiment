@@ -102,6 +102,8 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | D025 | Decisión | `research/decisiones.md` | SPEC-010 — Protocolo de calibración común ejecutado con parámetros congelados (CA-11) |
 | D026 | Decisión | `research/decisiones.md` | SPEC-010 — Factibilidad por rango de presupuesto + análisis de sensibilidad (S3, T035) |
 | D027 | Decisión | `research/decisiones.md` | SPEC-010 — Selección por estrategia, veredicto mecánico; ninguna pasa CA-12 (H0) |
+| D028 | Decisión | `research/decisiones.md` | SPEC-012 — Observabilidad experimental; todo experimento con evidencia debe ser observable (D028) |
+| D029 | Decisión | `research/decisiones.md` | SPEC-011 — Criterio pre-registrado/congelado H2 + diagnóstico de búsqueda por ruta |
 | BUG-001 | Bug | `research/bugs.md` | Exp001 modificado por `experiments:sync` — inmutable agregado |
 | BUG-002 | Bug | `research/bugs.md` | Mapa sin geometría vial OSRM — RESUELTO (SPEC-007) |
 | BUG-003 | Bug | `research/bugs.md` | Falta selector visual geodésico/vial — RESUELTO (SPEC-007) |
@@ -186,7 +188,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 |------|-------|------------|
 | Hallazgos | 20 (H001–H020) | — |
 | Preguntas | 20 (PI-001–PI-020) | PI-013, PI-014, PI-015, PI-018 investigación futura; PI-016, PI-017 respondidas parcialmente; PI-019, PI-020 cerradas (SPEC-010) |
-| Decisiones | 27 (D001–D027) | — |
+| Decisiones | 29 (D001–D029) | — |
 | Contribuciones | 5 (C001–C005) | — |
 | Validaciones | 6 (V001–V006) | — |
 | Knowledge Debt | 4 (KD-001–KD-004) | KD-001 Open, KD-002 Open, KD-003 Open, KD-004 Open |
