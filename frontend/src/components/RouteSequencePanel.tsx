@@ -27,6 +27,7 @@ export default function RouteSequencePanel({
     : null;
 
   const routeColor = selectedRoute && routeColorById ? (routeColorById[selectedRoute] || '#6b7280') : '#6b7280';
+  const hasSequenceData = !!routeSequenceByRoute && Object.keys(routeSequenceByRoute).length > 0;
 
   return (
     <div className="bg-white rounded border shadow-sm">
@@ -42,7 +43,9 @@ export default function RouteSequencePanel({
         <div className="px-3 pb-3">
           {seq === null ? (
             <div className="text-xs text-gray-500 py-3 text-center">
-              Selecciona una ruta
+              {hasSequenceData
+                ? 'Selecciona una ruta para ver su secuencia'
+                : 'Sin datos de secuencia disponibles para esta evaluación'}
             </div>
           ) : (
             <>

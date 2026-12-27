@@ -33,17 +33,36 @@ Carpeta: `specs/009-route-sequence-interpretation/assets/captures/`
 | **CA7** RoutePanel controla visibilidad de marcadores/flechas | ✅ Cumple | Desactivar una ruta: marcadores 300→270, últimas 10→9, polilíneas 10→9, flechas 271→258; reactivar restaura 300/10/10/271; “Deseleccionar todas”: todo a 0 |
 | **CA8** Aislamiento atenúa rutas no seleccionadas (opacity 0.2) | ✅ Cumple | Ruta D aislada: marcadores opacidad 1 = 30 y 0.2 = 270; flechas opacidad 1 = 19 y 0.2 = 252 (simple); en split ambos mapas mantienen 30 activos / 270 atenuados |
 | **CA9** Estado preservado al alternar simple ↔ split | ✅ Cumple | Aislar Ruta D en simple → Comparativa: sigue aislada (`Salir de aislamiento`, “Aislada”, panel con Ruta D, 30/270) → volver a simple: se preserva |
-| **CA10** EXP-001 sin `route_legs`: solo marcadores sin error o mensaje claro | ⚠️ Parcial | Fallback sin `route_legs`/`deliveries` (interceptado en browser): 0 marcadores/flechas/polilíneas, 1 bodega, sin crash; `Comparativa` y `Vial` deshabilitados; RoutePanel lista rutas. **El panel de secuencia muestra “Selecciona una ruta” en lugar de un mensaje explícito “Sin datos de secuencia”** (quickstart esperaba este último) |
-| **CA11** Render de 300 marcadores < 200 ms | ❌ No acreditado | Medición en frontend dev (Next dev): desde respuesta de `/api/evaluations/13` hasta 300 marcadores en DOM = **450 ms** (primer sondeo) / **1518 ms** (requestAnimationFrame); objetivo <200 ms no se cumple en el entorno actual. No existe instrumentación `console.time` en MapView |
+| **CA10** EXP-001 sin `route_legs`: solo marcadores sin error o mensaje claro | ✅ Corregido y revalidado | Fallback sin `route_legs`/`deliveries` (interceptado en browser, build de producción): 0 marcadores/flechas/polilíneas, 1 bodega, sin crash; `Comparativa` y `Vial` deshabilitados; RoutePanel lista rutas; panel de secuencia muestra **“Sin datos de secuencia disponibles para esta evaluación”** (corrección en `RouteSequencePanel.tsx`); captura 05 regenerada |
+| **CA11** Render de 300 marcadores < 200 ms | ✅ Acreditado en producción | Build de producción (`next build` + `next start`, puerto 3100), Chrome 159, macOS 27.2.1, Apple M1, 8 GB RAM, Node 22.24, Next 14.2.18, viewport 1280×540 dpr 2, evaluación vial 13 (300 marcadores, 10 rutas). 10 corridas desde respuesta de `/api/evaluations/13` hasta 300 marcadores en DOM: 1ª en frío **558 ms**; 9 en caliente: min **93.5 ms**, mediana **112.1 ms**, máx **150.3 ms**; mediana de las 10 corridas **115.05 ms**; 9/10 corridas < 200 ms. Umbral no modificado |
 | **CA12** Sin recarga de datos del backend al alternar modos | ✅ Cumple | Peticiones de `/api/evaluations/13` antes y después de alternar Geodésico/Vial/Simple/Comparativa: mismas entradas, sin nuevas peticiones (9 recursos totales, 2 de la API de evaluación) |
 
-## Observaciones / brechas detectadas (antes de cerrar)
+## Observaciones / estado tras correcciones (etapa 1b, 2026-12-27)
 
-1. **CA11 es una brecha funcional pendiente**: no se acreditó <200 ms; requiere optimizar el render (p. ej. evitar re-render de 300 marcadores + 271 flechas) o definir/medir en build de producción; no cerrar sin decisión.
-2. **Warnings de consola preexistentes en la página de evaluación**: React reporta `Encountered two children with the same key` para `evaluations/.../map_route_ruta-a..e.png` porque `files.maps.routes` trae duplicados y `MapsSection` usa `path` como key. No es causado por los componentes de SPEC-009, pero aparece durante la validación (y el favicon devuelve 404). Conviene corregirlo/documentarlo antes de declarar consola limpia.
-3. **Desviaciones menores respecto a `quickstart.md`** (no en CA de spec):
-   - IDs de evaluación `#19` no existen; usar las evaluaciones 2–13 actuales (viales 8–13, geodésicas 4–5).
-   - Escenario 3 paso 5: al alejar 3 niveles el zoom, las flechas no desaparecen del todo (quedan 20); solo se reducen/espacian.
-   - Popup muestra “Geodésico/Vial” (no “Vial (OSRM)”) y no muestra “Distancia tramo” (sí distancia acumulada, que es lo exigido por CA5).
-4. **H018 sigue referido a SPEC-009 en tareas/PI-018**, pero H018 pertenece a SPEC-010 (OSRM snapping); pendiente resolución documental (H023) en etapa 2.
-5. **ESTADO**: capturas ya en `assets/captures/`; la validación H8 queda documentada en este archivo. No se marcaron tareas ni se cambió `Status` a CERRADA; pendiente revisión de las brechas anteriores y luego etapa 2 (resolución documental/checklist/H023).
+1. **CA11**: acreditado en build de producción con umbral intacto (ver tabla). La medición en
+   dev (450–1518 ms) no se usa como criterio; se documenta como entorno de desarrollo.
+   La 1ª corrida en frío de producción (558 ms) se reporta explícitamente; las 9 corridas
+   en caliente están dentro de <200 ms (mediana 112.1 ms).
+   Nota de método: la medición es desde la resolución de `fetch('/api/evaluations/13')`
+   hasta que `document.querySelectorAll('.numbered-marker').length >= 300` en el DOM
+   (sondeo `requestAnimationFrame`), en build de producción con `ignoreCache`.
+2. **CA10**: corregido el estado vacío de `RouteSequencePanel` (sin datos de secuencia →
+   “Sin datos de secuencia disponibles para esta evaluación”; con datos y sin ruta
+   seleccionada → “Selecciona una ruta para ver su secuencia”). Revalidado en build de
+   producción tras reconstruir: 0 marcadores/flechas/polilíneas, 1 bodega, `Comparativa`
+   y `Vial` deshabilitados, sin crash; captura 05 actualizada.
+3. **Warnings preexistentes (deuda separada, no corregidos por decisión de alcance)**:
+   `Encountered two children with the same key` en `MapsSection` por
+   `files.maps.routes` duplicados (`map_route_ruta-a..e.png`), y favicon 404. No son
+   causados por los componentes de secuencia de SPEC-009; se dejan documentados para un
+   cambio y pruebas propios.
+4. **Quickstart actualizado**: selección de evaluaciones por características (ids 2–13;
+   viales 8–13, geodésicas 4–5; no asumir #19), guía de fallback sin `route_legs`
+   (interceptado), expectativas de flechas al alejar zoom (se espacian; M2/CA2 solo exige
+   zoom ≥11), popup actual (sin “Distancia tramo”; CA5 cumple con acumulada), y medición
+   CA11 en producción con entorno registrado.
+5. **H018 sigue referido a SPEC-009 en tareas/PI-018**, pero H018 pertenece a SPEC-010
+   (OSRM snapping); pendiente resolución documental (H023) en etapa 2.
+6. **ESTADO**: H8 evidencias generadas y revisadas; **SPEC-009 NO cerrada todavía**:
+   no se marcaron tareas, checklist ni `Status`; falta etapa 2 (documental/H023/checklist)
+   y revisión final de cierre.
