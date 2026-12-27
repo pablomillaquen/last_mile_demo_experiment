@@ -15,6 +15,7 @@ function formatDateTime(iso: string | null): string {
 function ReportCard({ report }: { report: ComparisonReportSummary }) {
   const isVial = report.distance_mode === 'vial';
   const isSensitivity = report.filename.startsWith('sensitivity_');
+  const isSequencing = (report.schema ?? '').startsWith('SPEC-011');
 
   return (
     <Link
@@ -31,12 +32,12 @@ function ReportCard({ report }: { report: ComparisonReportSummary }) {
       </div>
 
       <div className="text-sm text-gray-700 mb-2">
-        {isSensitivity ? 'Análisis de sensibilidad' : 'Comparación de estrategias'}
+        {isSensitivity ? 'Análisis de sensibilidad' : isSequencing ? 'Comparación de secuenciadores (SPEC-011)' : 'Comparación de estrategias'}
       </div>
 
       <div className="flex items-center gap-4 text-xs text-gray-500">
         {!isSensitivity && (
-          <span>{report.strategies_count} estrategias</span>
+          <span>{report.strategies_count} {isSequencing ? 'métodos' : 'estrategias'}</span>
         )}
         <span>{formatDateTime(report.generated_at)}</span>
       </div>

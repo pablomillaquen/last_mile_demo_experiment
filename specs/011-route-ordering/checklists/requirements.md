@@ -85,3 +85,16 @@
 ## Observabilidad Experimental (D028)
 
 - [x] CHK023 ¿La observabilidad D028 está incorporada a las tareas ejecutables y al cierre: T029 (reporte de SPEC-011 consumible por `/api/experimental/reports` sin romper SPEC-010), T030 (verificación visual en frontend como condición obligatoria de H4) y CA-7 (resultados inspeccionables por el investigador con contexto)? [Traceability, Spec §7 CA-7, Plan §Entregables, Tasks T029/T030]
+
+## Verificación de cierre H4 — Criterios de aceptación (CA-1..CA-7)
+
+- [x] **CA-1** — El método de ordenamiento se registra como plugin del secuenciador (mismo contrato `TourSequencer`) sin tocar la lógica del runner/evaluador (solo dependen de la interfaz; `TourSequencerTest`, `SequencerRegistry`, `AppServiceProvider`). Evidencia: `h1-report.md`, `backend/tests/Feature/TourSequencerTest.php`.
+- [x] **CA-2** — El benchmark congelado no se modifica: `baseline:verify` → 13 instancias idénticas; SHA-256 `3d66465f...802792`; `assignment_runs` histórico intacto (checksum B3 `ad080a6e84292b6495e98f7e5c979cc8`). Evidencia: `h0-report.md`, `h2-report.md` §7.
+- [x] **CA-3** — Todos los métodos se ejecutan sobre las 10 instancias de comparación y producen reporte: 30 corridas en `sequencing_runs` (BL-S, 2-opt, Or-opt × seeds 101–110, vial); reporte `sequencing_vial_20261227_010133.json`. Evidencia: `h2-report.md` §1, §8.
+- [x] **CA-4** — Determinismo: `experimental:sequence --verify-determinism` → 30 corridas × 2 ejecuciones idénticas (tours, M-1..M-10, diagnóstico; M-11 excluido); `TourSequencerTest` determinismo por método. Evidencia: `h2-report.md` §1.
+- [x] **CA-5** — El reporte compara cada método contra BL-S con anclas y aplica el criterio v2 congelado mecánicamente: `qualifying_metrics=[]`, `passes=false`, `verdict=h0_documented`; prechecks de precisión/direcciones en `h3-report.md` §0; tests `SequencingReporterTest` (8 tests). Evidencia: `h2-report.md` §3–§4, `h3-report.md`, `h2-criterion.md`.
+- [x] **CA-6** — El reporte de cierre registra el estado de KD-001–KD-004: KD-001 **Reduced**, KD-002 **Reduced**, KD-003 **Open** (no analizado: requiere datos reales), KD-004 **Open** (no analizado: requiere otro dominio/OSRM). Evidencia: `technical-report.md` §10, `h3-report.md` §3, `research/knowledge-debt.md`.
+- [x] **CA-7 / D028** — Resultados observables e inspeccionables mediante SPEC-012: API lista 13 reportes (detalle/raw 200; SPEC-010 intacto) y verificación visual en browser de `/experiments/comparison` y detalle: métodos, benchmark/condiciones, agregados, por instancia, criterio/veredicto, diagnósticos por ruta, trazabilidad y JSON crudo; sin errores de consola. Evidencia: `h4-report.md` §3, `technical-report.md` §12.
+- [x] **T024** — Checklist final ejecutado: 7/7 CAs verificadas; suite 24 tests / 466 assertions; `baseline:verify` OK; integridad de artefactos verificada.
+- [x] **T025** — Documento técnico de cierre con sección de seguimiento de KD redactado (`technical-report.md`).
+- [x] **T026–T028** — Siguiente investigación y roadmap documentados (`research/roadmap-experimental.md`, `technical-report.md` §15, D030); AGENTS.md actualizado; SPEC-011 CERRADA.

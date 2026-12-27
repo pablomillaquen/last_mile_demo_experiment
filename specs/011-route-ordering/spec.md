@@ -4,7 +4,7 @@
 
 **Created**: 2026-08-02
 
-**Status**: Draft (en planificación)
+**Status**: CERRADA (2026-12-26) — H0 documentada (ningún secuenciador supera el criterio v2); ver `technical-report.md`
 
 **Documentos de planificación**: [plan.md](plan.md), [research.md](research.md), [tasks.md](tasks.md), [checklists/requirements.md](checklists/requirements.md), [quickstart.md](quickstart.md).
 
@@ -92,4 +92,4 @@ Este experimento **reduce, pero no elimina**, las siguientes preguntas (detalle 
 
 ## 10. Estado
 
-Draft actualizado (2026-08-20). Ajustes por revisión del asistente (no amarrar el objetivo a B3 como ganador, hipótesis con VI/controladas explícitas, amenaza validez interna, regla de evolución, baseline BL-S, D022a heredada, seguimiento de KD). Dependencia de SPEC-012 para cierre (H4, D028). Pendiente de planificación detallada (plan.md) y checklist.
+CERRADA (2026-12-26). H0–H4 completados: H0 asignaciones B3 congeladas; H1 contrato `TourSequencer` + BL-S/2-opt/Or-opt; H2 30 corridas viales (criterio v2 congelado D029) → H0 documentada (ningún método supera el criterio; 2-opt/Or-opt M-9 −4.98% descriptivo, sin selección); H3 análisis, H021–H022, D030, KD-001/KD-002 Reduced; H4 documento técnico, checklist, verificación visual D028 (T030) y cierre. Ver `technical-report.md` y `h4-report.md`.

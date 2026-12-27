@@ -1,6 +1,6 @@
 # Research — SPEC-011: Ordenamiento intra-ruta (VRP) sobre la estrategia elegida
 
-## Estado: En planificación (draft)
+## Estado: CERRADA (2026-12-26)
 
 ## 1. Fundamento experimental (HYP-011-01)
 

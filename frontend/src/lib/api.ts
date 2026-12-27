@@ -301,19 +301,81 @@ export interface MetricAggregate {
 
 export interface StrategyData {
   family: string;
+  role?: string;
   n_instances: number;
   aggregates: Record<string, MetricAggregate>;
   by_instance: Record<string, Record<string, number>>;
+}
+
+export interface MetricEvaluation {
+  role: string;
+  direction: 'lower' | 'higher';
+  baseline_mean: number;
+  method_mean: number;
+  improvement_percent: number | null;
+  threshold_percent?: number;
+  threshold_met?: boolean;
+  consistency_fraction?: number;
+  consistency_percent?: number;
+  consistency_required_percent?: number;
+  instances_better?: number;
+  instances_total?: number;
+  consistency_met?: boolean;
+  qualifies?: boolean;
+  non_degraded?: boolean;
+  instances_not_worse?: number;
 }
 
 export interface SelectionVerdict {
   baseline: boolean;
   improved_operational_metrics: number;
   required_operational_metrics: number;
-  improvements: Record<string, number>;
+  improvements: Record<string, number | null>;
   consistency: Record<string, number>;
   consistent_across_instances: boolean;
   passes: boolean;
+  qualifying_metrics?: string[];
+  qualification_count?: number;
+  required_qualifying_metrics?: number;
+  metric_evaluation?: Record<string, MetricEvaluation>;
+  guard?: {
+    metric: string;
+    baseline_mean: number;
+    method_mean: number;
+    non_degraded: boolean;
+    instances_not_worse: number;
+    instances_total: number;
+  };
+}
+
+export interface SearchRouteDiagnostic {
+  termination: string;
+  passes: number;
+  evaluations: number;
+}
+
+export interface SearchDiagnostics {
+  applicable: boolean;
+  note?: string;
+  budget?: {
+    max_passes?: number | null;
+    max_evaluations?: number | null;
+    segment_lengths?: number[] | null;
+    seed?: number | null;
+  };
+  totals?: {
+    routes: number;
+    converged: number;
+    max_passes: number;
+    max_evaluations: number;
+    evaluations_total: number;
+    evaluations_max: number;
+    passes_total: number;
+    passes_max: number;
+    evaluations_mean: number;
+    passes_mean: number;
+  };
+  by_instance?: Record<string, Record<string, SearchRouteDiagnostic>>;
 }
 
 export interface ComparisonReportSummary {
@@ -325,16 +387,91 @@ export interface ComparisonReportSummary {
   strategies: string[];
 }
 
+export interface SelectionCriterion {
+  threshold_percent: number;
+  required_operational_metrics?: number;
+  consistency_percent: number;
+  baseline?: string;
+  improvement_metrics?: string[];
+  required_qualifying_metrics?: number;
+  guard_metrics?: string[];
+  informational_metrics?: string[];
+  tie_break?: string[];
+}
+
+export interface SelectionSummary {
+  baseline: string;
+  passing_methods: string[];
+  selected_method: string | null;
+  tie: boolean;
+  verdict: string;
+  tied_methods?: string[];
+  tie_break_order: string[];
+}
+
+export interface SequencingExperiment {
+  spec: string;
+  hito: string;
+  hypothesis: string;
+  question: string;
+  note?: string;
+}
+
+export interface SequencingBenchmark {
+  artifact: string;
+  sha256: string | null;
+  seeds: number[];
+  mode: string;
+  domain: string;
+  n_instances: number;
+  calibration_excluded: boolean;
+}
+
+export interface SequencingConditions {
+  assignment_strategy: string;
+  assignment_artifact: string;
+  assignment_artifact_sha256: string;
+  assignment_rows_sha256?: string | null;
+  assignment_frozen: boolean;
+  baseline_sequencer: string;
+  metric_directions: Record<string, string>;
+  metric_roles: Record<string, string>;
+  fleet_size: number;
+  distance_mode: string;
+  sequencer_params: Record<string, Record<string, unknown>>;
+  m11_definition?: string;
+}
+
+export interface SequencerMetadata {
+  name: string;
+  method: string;
+  determinism: string;
+  params: Record<string, unknown>;
+}
+
+export interface SequencingTraceability {
+  assignment_artifact: string;
+  assignment_artifact_sha256: string;
+  assignment_rows_sha256?: string | null;
+  benchmark_artifact: string;
+  benchmark_sha256: string | null;
+  sequencing_runs_table: string;
+  runs_count: number;
+  assignment_rows?: Record<string, { row_sha256: string | null; n_packages: number | null }>;
+  tours_sha256?: Record<string, Record<string, string>>;
+}
+
+export interface SequencingKnowledgeDebt {
+  note: string;
+  [key: string]: { role?: string; evidence?: string; reason?: string } | string;
+}
+
 export interface ComparisonReport {
   filename: string;
   schema: string | null;
   generated_at: string | null;
   distance_mode: string | null;
-  selection_criterion: {
-    threshold_percent: number;
-    required_operational_metrics: number;
-    consistency_percent: number;
-  } | null;
+  selection_criterion: SelectionCriterion | null;
   projection_evidence: Record<string, {
     n_packages?: number;
     mean_m?: number;
@@ -346,6 +483,16 @@ export interface ComparisonReport {
   strategies: Record<string, StrategyData>;
   selection_verdict: Record<string, SelectionVerdict>;
   raw_url: string;
+  // Extensión SPEC-011 (reportes sequencing); ausente en reportes SPEC-010.
+  experiment?: SequencingExperiment;
+  benchmark?: SequencingBenchmark;
+  conditions?: SequencingConditions;
+  sequencer_metadata?: Record<string, SequencerMetadata>;
+  search_diagnostics?: Record<string, SearchDiagnostics>;
+  selection_summary?: SelectionSummary;
+  traceability?: SequencingTraceability;
+  knowledge_debt?: SequencingKnowledgeDebt;
+  run_summary?: { elapsed_seconds?: number; runs_persisted?: number } | null;
 }
 
 export const comparisonReportsApi = {

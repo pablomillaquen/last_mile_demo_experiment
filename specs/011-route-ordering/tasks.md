@@ -84,12 +84,12 @@ description: "Task list for SPEC-011: Ordenamiento intra-ruta (VRP) sobre la est
 
 **Purpose**: Cerrar la spec con evidencia formal y definir el roadmap.
 
-- [ ] T024 Ejecutar checklist `checklists/requirements.md` (todas las CAs verificadas)
-- [ ] T025 Redactar documento técnico con **sección de seguimiento de KD** (estado de KD-001–004: comprobado/refutado/reducido/no analizado + motivo) [CA-6]
-- [ ] T026 Definir la siguiente investigación: según los resultados, decidir entre integración productiva (tras validación) y experimento factorial asignación × secuenciador (KD-002 etapa 2) [Regla de evolución, spec.md §5.2]
-- [ ] T027 Actualizar AGENTS.md (contadores: hallazgos, decisiones, estado de KD; active spec siguiente)
-- [ ] T028 Actualizar el roadmap experimental y el estado de los KD abiertos
-- [ ] T030 Verificar la observabilidad experimental (D028) de los resultados de SPEC-011: reporte inspeccionable en el frontend (tabla, M-7/M-8/M-9, criterio, veredicto, JSON crudo) mediante SPEC-012. **Condición obligatoria para cerrar H4** [CA-7, D028]
+- [x] T024 Ejecutar checklist `checklists/requirements.md` (todas las CAs verificadas) — 7/7 CAs verificadas
+- [x] T025 Redactar documento técnico con **sección de seguimiento de KD** (estado de KD-001–004: comprobado/refutado/reducido/no analizado + motivo) [CA-6] — `technical-report.md`
+- [x] T026 Definir la siguiente investigación: según los resultados, decidir entre integración productiva (tras validación) y experimento factorial asignación × secuenciador (KD-002 etapa 2) [Regla de evolución, spec.md §5.2] — no integración productiva; factorial condicional no automático; función multi-criterio (KD-001) como siguiente línea
+- [x] T027 Actualizar AGENTS.md (contadores: hallazgos, decisiones, estado de KD; active spec siguiente) — SPEC-011 CERRADA; 22 hallazgos, 30 decisiones, KD-001/KD-002 Reduced
+- [x] T028 Actualizar el roadmap experimental y el estado de los KD abiertos — `research/roadmap-experimental.md`
+- [x] T030 Verificar la observabilidad experimental (D028) de los resultados de SPEC-011: reporte inspeccionable en el frontend (tabla, M-7/M-8/M-9, criterio, veredicto, JSON crudo) mediante SPEC-012. **Condición obligatoria para cerrar H4** [CA-7, D028] — verificado en browser (`h4-report.md` §3)
 
 **Checkpoint**: SPEC-011 cerrada con evidencia completa, KD-001–004 actualizados y siguiente investigación definida.
 
