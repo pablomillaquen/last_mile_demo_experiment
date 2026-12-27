@@ -166,24 +166,24 @@ cd frontend && npm run build
 | M2: Legibilidad de flechas | Verificación visual a zoom ≥ 11 (CA2) |
 | M3: Consistencia de números | Comparar números en geodésico vs vial (deben ser idénticos, CA1) |
 | M4: Cobertura de secuencia | Contar marcadores: 30 entregas → 30 marcadores (100%, CA1) |
-| M5: Estado preservado | Alternar simple↔split con ruta aislada y verificar (CA10) |
+| M5: Estado preservado | Alternar simple↔split con ruta aislada y verificar (CA9) |
 
 ## Checklist de aceptación final
 
-> Resultados de la validación H8 (2026-12-27): ver `h8-validation.md`. El cierre formal de la SPEC y el marcado final del checklist se realizan en la etapa documental.
+> Resultados de la validación H8 (2026-12-27): ver `h8-validation.md`. Checklist de validación completado (etapa documental); el cierre formal queda pendiente de revisión final.
 
-- [ ] CA1: Marcadores numerados con color de ruta en cada entrega
-- [ ] CA2: Flechas direccionales en modo geodésico y vial
-- [ ] CA3: Icono 🟢 bodega y 🟒 última entrega distintos
-- [ ] CA4: Panel de secuencia muestra orden correcto al aislar ruta
-- [ ] CA5: Popup muestra orden, cliente, dirección, distancia acumulada
-- [ ] CA6: Marcadores y flechas en ambos mapas de SplitView
-- [ ] CA7: RoutePanel controla visibilidad de marcadores
-- [ ] CA8: Aislamiento atenúa marcadores y flechas de rutas no seleccionadas
-- [ ] CA9: Estado preservado al alternar simple ↔ split
-- [ ] CA10: EXP-001 sin error (fallback)
-- [ ] CA11: Renderizado completo en < 200ms (300 entregas)
-- [ ] CA12: No se recargan datos del backend al alternar modos
+- [x] CA1: Marcadores numerados con color de ruta en cada entrega
+- [x] CA2: Flechas direccionales en modo geodésico y vial
+- [x] CA3: Icono bodega y última entrega distintos
+- [x] CA4: Panel de secuencia muestra orden correcto al aislar ruta
+- [x] CA5: Popup muestra orden, cliente, dirección, distancia acumulada
+- [x] CA6: Marcadores y flechas en ambos mapas de SplitView
+- [x] CA7: RoutePanel controla visibilidad de marcadores
+- [x] CA8: Aislamiento atenúa marcadores y flechas de rutas no seleccionadas
+- [x] CA9: Estado preservado al alternar simple ↔ split
+- [x] CA10: Fallback sin route_legs/deliveries sin error y con mensaje claro
+- [x] CA11: Renderizado completo en < 200ms (300 entregas) — build de producción, mediana 115.05 ms
+- [x] CA12: No se recargan datos del backend al alternar modos
 
 ## Referencias
 
@@ -196,7 +196,7 @@ cd frontend && npm run build
   - `specs/009-route-sequence-interpretation/contracts/DeliveryPopup.md`
 - Spec: `specs/009-route-sequence-interpretation/spec.md`
 - Research: `specs/009-route-sequence-interpretation/research.md`
-- H017: `research/hallazgos.md`
+- H017, H023: `research/hallazgos.md`
 - D018: `research/decisiones.md`
 - PI-018: `research/preguntas-investigacion.md`
 - BUG-004: `research/bugs.md`

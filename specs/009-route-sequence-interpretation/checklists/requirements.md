@@ -39,3 +39,33 @@
   (documento-tecnico-v3, PUB-003, PUB-004) solo cuando se activen.
 - La validación es funcional/visual (CA1–CA12), no estadística — no se requiere
   protocolo experimental tipo M4 de SPEC-008.
+
+---
+
+## Validación H8 (2026-12-27)
+
+**Evidencia**: `specs/009-route-sequence-interpretation/h8-validation.md` y capturas en `assets/captures/`.
+**Datos**: evaluación vial id 13 y evaluación geodésica id 5, seleccionadas por características (`distance_mode`, `route_legs`, `deliveries`), no por ID fijo.
+
+- [X] CA1 — Marcadores numerados con color de ruta: 300 marcadores (1–30 × 10 rutas) en vial 13 y geodésica 5
+- [X] CA2 — Flechas direccionales en geodésico y vial: 174 (geodésico) / 271 (vial); captura 02 muestra recta vs OSRM en Ruta D
+- [X] CA3 — Iconos de bodega y última entrega diferentes: 1 bodega + 10 últimas entregas; 1 + 10 por mapa en SplitView
+- [X] CA4 — Panel de secuencia con orden correcto al aislar ruta: 30 paradas de Ruta D coincidentes con API
+- [X] CA5 — Popup con orden, cliente, dirección y distancia acumulada: verificado en entrega 3 de Ruta D (22.20 km); captura 04
+- [X] CA6 — Marcadores y flechas en ambos mapas de SplitView: 300 marcadores, 10 últimas y 1 bodega por mapa; flechas 164/255
+- [X] CA7 — RoutePanel controla visibilidad: desactivar ruta 300→270 marcadores, 10→9 últimas, 10→9 polilíneas, 271→258 flechas; restaurar y deseleccionar todo OK
+- [X] CA8 — Aislamiento atenúa rutas no seleccionadas: 30 marcadores opacidad 1 / 270 opacidad 0.2; 19 flechas opacidad 1 / 252 opacidad 0.2
+- [X] CA9 — Estado preservado al alternar simple ↔ split: Ruta D aislada, panel y 30/270 persisten
+- [X] CA10 — Fallback sin `route_legs`/`deliveries`: corregido el mensaje a "Sin datos de secuencia disponibles para esta evaluación"; revalidado en producción sin crash; `Comparativa`/`Vial` deshabilitados; captura 05
+- [X] CA11 — Render de 300 marcadores < 200 ms: acreditado en build de producción (mediana 115.05 ms; 9/10 corridas <200 ms; 1ª en frío 558 ms; umbral intacto)
+- [X] CA12 — Sin recarga de datos al alternar modos: mismas peticiones a `/api/evaluations/13` antes/después
+- [X] Capturas H8 01–05 generadas en `assets/captures/`
+- [X] Colisión H018/H023 resuelta: H023 registrado en hallazgos/evidence-matrix/PI-018; H018 permanece en SPEC-010 (OSRM snapping)
+- [X] Quickstart actualizado con selección por características y diferencias observadas
+
+### Notas para revisión final de cierre
+
+- **Tareas parciales (evaluar si bloquean el cierre)**: T026 (no muestra duración estimada) y T032 (no muestra distancia del tramo) — ambos campos no forman parte de CA4/CA5; documentados en `tasks.md` y `quickstart.md`.
+- **Trabajo derivado posterior pendiente (no bloquea CAs)**: T056 (`documento-tecnico-v3.md` solo cubre SPEC-008; SPEC-009 está en PUB-003) y T057 (portfolio de visual analytics enriquecida; PUB-004 existente es de asignación).
+- **Deuda externa documentada, no corregida en SPEC-009**: warnings React de claves duplicadas en `MapsSection` (`files.maps.routes` duplicados) y favicon 404.
+- **Estado**: validación H8 completa; el cambio de `Status` a CERRADA queda pendiente de la revisión final autorizada.

@@ -136,17 +136,17 @@ Todos los hallazgos H001–H006 del baseline (modo geodésico) fueron re-evaluad
 |-----------|--------|-----------|
 | `documento-tecnico-v1.md` | Publicado | H001–H006 (SPEC-003–005) |
 | `documento-tecnico-v2.md` | Publicado | H001–H012 + V001–V006 (SPEC-006–007) |
-| `documento-tecnico-v3.md` | Esbozo | H014–H017 (SPEC-008) + H018 (SPEC-009) |
+| `documento-tecnico-v3.md` | Esbozo | H014–H017 (SPEC-008); SPEC-009 tratado en PUB-003 (H023) |
 | SPEC-008 assets/ | Completado | 5 capturas, mediciones M4 exploratorias |
-| SPEC-009 assets/ | En progreso | (pendiente generación durante implementación) |
-| Evidence matrix | Actualizada | Trazabilidad completa H001–H017, PI-001–PI-018, D001–D019 |
+| SPEC-009 assets/ | Completado | 5 capturas H8 en `specs/009-route-sequence-interpretation/assets/captures/` |
+| Evidence matrix | Actualizada | Trazabilidad completa H001–H023, PI-001–PI-020, D001–D030 |
 
 ---
 
 ## Próximos movimientos posibles
 
-1. **SPEC-009 — Interpretación de la secuencia operacional** (EN EJECUCIÓN): marcadores numerados, flechas direccionales, iconos inicio/fin, panel de secuencia, popup de entrega
-2. **documento-tecnico-v3 → Publicado**: Expandir sección 8 con narrativa completa (H014–H018)
+1. **SPEC-009 — Interpretación de la secuencia operacional** (validada H8 2026-12-27; cierre formal pendiente de revisión final): marcadores numerados, flechas direccionales, iconos inicio/fin, panel de secuencia, popup de entrega
+2. **documento-tecnico-v3 → Publicado**: Expandir sección 8 con narrativa completa (H014–H017); SPEC-009 consolidado en PUB-003 (H023)
 3. **PUB-003**: Publicación derivada centrada en visual analytics (datos de SPEC-008)
 4. **PUB-004** (potencial): Portfolio con interfaz de análisis operacional (SPEC-009)
 5. **Revisión metodológica**: HYP-008-01 sigue abierta para estudios controlados futuros

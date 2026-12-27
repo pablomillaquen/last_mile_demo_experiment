@@ -347,3 +347,22 @@ Todos los hallazgos H001–H006 del baseline (modo geodésico) fueron re-evaluad
 3. El diagnóstico de terminación por ruta debe persistirse en la evidencia (H2) y ser observable vía SPEC-012 (D028); no se ajustan presupuestos post-hoc.
 
 **Preguntas que responde**: PI-019 (extensión SPEC-011), T023 (M-11), KD-002.
+
+---
+
+## H023
+
+**Enunciado**: La incorporación de marcadores numerados por orden de entrega, flechas direccionales sobre las polilíneas, iconos diferenciados de bodega/última entrega, panel de secuencia y popup de entrega permite interpretar la secuencia y dirección de una ruta en la visualización, resolviendo la limitación H017 sin degradar el rendimiento (300 marcadores <200 ms en build de producción) ni requerir recarga de datos al alternar modos.
+
+**Evidencia**: SPEC-009 validación H8 (2026-12-27), `specs/009-route-sequence-interpretation/h8-validation.md` y capturas 01–05:
+- Evaluación vial 13 (10 rutas × 30 entregas, 300 marcadores, 310 `route_legs`, 150 `deliveries`) y evaluación geodésica 5: CA1–CA9, CA11 y CA12 acreditados; CA10 corregido y revalidado (fallback sin `route_legs`/`deliveries` muestra "Sin datos de secuencia disponibles para esta evaluación").
+- Flechas en ambos modos (174 geodésico / 271 vial en eval 13) y geometría OSRM en Ruta D (captura 02); aislamiento con atenuación 0.2 en marcadores y flechas (CA8); estado preservado simple↔split (CA9).
+- CA11 en build de producción: mediana 115.05 ms (10 corridas; 9/10 <200 ms; 1ª en frío 558 ms).
+- Fallback sin `route_legs`/`deliveries`: 0 marcadores/flechas/polilíneas, 1 bodega, sin crash; Comparativa/Vial deshabilitados.
+
+**Impacto**:
+1. H017 queda atendido mediante una respuesta aplicada (D019): la dirección y secuencia operacional son interpretables en modo simple y SplitView, en geodésico y vial.
+2. PI-018 recibe respuesta aplicada; la pregunta sobre la *mejor* representación posible (comparación controlada de alternativas) queda abierta para investigación futura.
+3. Se registran como deuda separada los warnings preexistentes de `MapsSection` (claves duplicadas) y el favicon 404, ajenos a los componentes de secuencia.
+
+**Preguntas que responde**: PI-018.

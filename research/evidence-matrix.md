@@ -4,7 +4,7 @@
 
 ## Mapa de Trazabilidad (PI → Experimento → Resultado → Hallazgo → Decisión → Cambio)
 
-Cadena completa de evidencia: cada pregunta responde a un experimento que produce un resultado, formalizado en un hallazgo, gobernado por una decisión y traducido en un cambio del sistema. Las cadenas de PI-013/014/015/018 están abiertas (investigación futura) y se omiten.
+Cadena completa de evidencia: cada pregunta responde a un experimento que produce un resultado, formalizado en un hallazgo, gobernado por una decisión y traducido en un cambio del sistema. Las cadenas de PI-013/014/015 están abiertas (investigación futura) y se omiten; PI-018 tiene respuesta aplicada (H023) y deja abierta la comparación de representaciones.
 
 | Pregunta | Experimento | Resultado | Hallazgo | Decisión | Cambio en el sistema |
 |----------|-------------|-----------|----------|----------|----------------------|
@@ -26,7 +26,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | PI-015 | SPEC-006A | Eval vial 2.3MB route_legs (+2640%) | H011 | — | Escalabilidad de visualización vial |
 | PI-016 | SPEC-008: Split view | Modos geodésico/vial se demuestran en split | H012–H015 | D015–D018 | Split view como intervención experimental |
 | PI-017 | SPEC-008: validación visual | Aislar una ruta es la función más usada | H015–H017 | — | Controles de aislamiento |
-| PI-018 | SPEC-008: validación visual + SPEC-009 | Dirección no determinable → marcadores/flechas | H017 | D018, D019 | SPEC-009: dirección de recorrido en la visualización |
+| PI-018 | SPEC-008: validación visual + SPEC-009: validación H8 | Dirección no determinable (H017) → marcadores/flechas/panel validados CA1–CA12 | H017, H023 | D018, D019 | SPEC-009: marcadores numerados, flechas, iconos, panel de secuencia y popup; H8 con capturas 01–05 |
 
 **Nota de completitud**: las celdas `—` indican que la cadena no está documentada formalmente en ese punto (estado de la pregunta en investigación/abierta, o sin decisión registrada). El mapa se completa a medida que cada pregunta se cierra con su decisión (patrón de PI-019/PI-020).
 
@@ -50,6 +50,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | H008 | Hallazgo | `research/hallazgos.md` | SPEC-006, Exp002 (M006, Ruta D crítica 2.49) |
 | H009 | Hallazgo | `research/hallazgos.md` | SPEC-006, Exp002 (0% rutas con TDI normal) |
 | H010 | Hallazgo | `research/hallazgos.md` | SPEC-006, Exp002 (modo vial 330x más lento) |
+| H023 | Hallazgo | `research/hallazgos.md` | SPEC-009 H8 — marcadores/flechas/panel/popup resuelven H017 (CA1–CA12; eval vial 13 / geodésica 5) |
 | V001 | Validación | `research/hallazgos.md` | SPEC-006, Exp002 (H001 persiste) |
 | V002 | Validación | `research/hallazgos.md` | SPEC-006, Exp002 (H002 persiste) |
 | V003 | Validación | `research/hallazgos.md` | SPEC-006, Exp002 (H003 persiste) |
@@ -147,6 +148,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | H020 | SPEC-010 — Ninguna estrategia supera CA-12 en el grid vial válido; se documenta H0 |
 | H021 | SPEC-011 — 2-opt/Or-opt M-9 −4.98% consistente 10/10 sin degradar M-8; M-7 +2.93%/+0.65% <10%; ningún método califica (H0) |
 | H022 | SPEC-011 — 2-opt converge 40/40; Or-opt 26/40 (12 max_passes, 2 max_evaluations); M-11 0.0146s vs 0.0468s |
+| H023 | SPEC-009 H8 — marcadores numerados, flechas, iconos, panel y popup resuelven H017; CA1–CA12 acreditados (CA11 producción mediana 115.05 ms; CA10 fallback corregido) |
 
 ## Matriz Pregunta → Hallazgos → Contribución
 
@@ -169,7 +171,7 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 | PI-015 | H011 | C005 |
 | PI-016 | H012, H013, H014, H015 | — |
 | PI-017 | H013, H015, H016, H017 | — |
-| PI-018 | H017 | — |
+| PI-018 | H017, H023 | — |
 | PI-019 | H001, H005, H006, H007–H010, H012, H018–H022 | — |
 | PI-020 | H018, H019 | — |
 
@@ -190,8 +192,8 @@ Cadena completa de evidencia: cada pregunta responde a un experimento que produc
 
 | Tipo | Total | Pendientes |
 |------|-------|------------|
-| Hallazgos | 22 (H001–H022) | — |
-| Preguntas | 20 (PI-001–PI-020) | PI-013, PI-014, PI-015, PI-018 investigación futura; PI-016, PI-017 respondidas parcialmente; PI-019, PI-020 cerradas (SPEC-010) |
+| Hallazgos | 23 (H001–H023) | — |
+| Preguntas | 20 (PI-001–PI-020) | PI-013, PI-014, PI-015 investigación futura; PI-016, PI-017, PI-018 respondidas parcialmente; PI-019, PI-020 cerradas (SPEC-010) |
 | Decisiones | 30 (D001–D030) | — |
 | Contribuciones | 5 (C001–C005) | — |
 | Validaciones | 6 (V001–V006) | — |

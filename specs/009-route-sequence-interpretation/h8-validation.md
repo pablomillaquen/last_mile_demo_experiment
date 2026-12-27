@@ -37,7 +37,7 @@ Carpeta: `specs/009-route-sequence-interpretation/assets/captures/`
 | **CA11** Render de 300 marcadores < 200 ms | ✅ Acreditado en producción | Build de producción (`next build` + `next start`, puerto 3100), Chrome 159, macOS 27.2.1, Apple M1, 8 GB RAM, Node 22.24, Next 14.2.18, viewport 1280×540 dpr 2, evaluación vial 13 (300 marcadores, 10 rutas). 10 corridas desde respuesta de `/api/evaluations/13` hasta 300 marcadores en DOM: 1ª en frío **558 ms**; 9 en caliente: min **93.5 ms**, mediana **112.1 ms**, máx **150.3 ms**; mediana de las 10 corridas **115.05 ms**; 9/10 corridas < 200 ms. Umbral no modificado |
 | **CA12** Sin recarga de datos del backend al alternar modos | ✅ Cumple | Peticiones de `/api/evaluations/13` antes y después de alternar Geodésico/Vial/Simple/Comparativa: mismas entradas, sin nuevas peticiones (9 recursos totales, 2 de la API de evaluación) |
 
-## Observaciones / estado tras correcciones (etapa 1b, 2026-12-27)
+## Observaciones / estado tras correcciones y etapa documental (2026-12-27)
 
 1. **CA11**: acreditado en build de producción con umbral intacto (ver tabla). La medición en
    dev (450–1518 ms) no se usa como criterio; se documenta como entorno de desarrollo.
@@ -61,8 +61,11 @@ Carpeta: `specs/009-route-sequence-interpretation/assets/captures/`
    (interceptado), expectativas de flechas al alejar zoom (se espacian; M2/CA2 solo exige
    zoom ≥11), popup actual (sin “Distancia tramo”; CA5 cumple con acumulada), y medición
    CA11 en producción con entorno registrado.
-5. **H018 sigue referido a SPEC-009 en tareas/PI-018**, pero H018 pertenece a SPEC-010
-   (OSRM snapping); pendiente resolución documental (H023) en etapa 2.
-6. **ESTADO**: H8 evidencias generadas y revisadas; **SPEC-009 NO cerrada todavía**:
-   no se marcaron tareas, checklist ni `Status`; falta etapa 2 (documental/H023/checklist)
-   y revisión final de cierre.
+5. **H018 → H023 resuelto (etapa 2, 2026-12-27)**: H023 registrado en
+   `research/hallazgos.md`, `research/evidence-matrix.md` y `PI-018`; H018 permanece
+   en SPEC-010 (OSRM snapping). Tareas T054/T055 actualizadas a H023.
+6. **ESTADO (etapa 2)**: tareas, checklist, `quickstart.md`, `spec.md`, `plan.md`,
+   `AGENTS.md` y roadmap sincronizados. **SPEC-009 NO cerrada todavía**: `Status` =
+   "Validación H8 completa — cierre formal pendiente de revisión final". Quedan sin
+   marcar T026/T032 (parciales — campos no exigidos por CA4/CA5) y T056/T057
+   (trabajo derivado posterior).

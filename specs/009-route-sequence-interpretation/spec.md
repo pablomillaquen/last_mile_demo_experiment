@@ -4,7 +4,7 @@
 
 **Created**: 2026-07-31
 
-**Status**: Draft
+**Status**: Validación H8 completa (2026-12-27) — cierre formal pendiente de revisión final; ver `h8-validation.md`
 
 ## 1. Contexto
 

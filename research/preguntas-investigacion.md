@@ -231,11 +231,11 @@ Cada pregunta tiene:
 - ❌ Narrativa textual automática — excluido en SPEC-009 (Complejidad Incremental)
 - ℹ️ Combinaciones híbridas — posible futura extensión post-SPEC-009
 
-**Estado**: **Respondida parcialmente** — SPEC-009 implementa una respuesta aplicada (marcadores + flechas + iconos). La pregunta de si es la *mejor* representación posible queda abierta para futuros estudios comparativos.
+**Estado**: **Respondida parcialmente** — SPEC-009 implementa y valida funcionalmente (H8, 2026-12-27) una respuesta aplicada (marcadores numerados + flechas + iconos + panel + popup; H023). La pregunta de si es la *mejor* representación posible queda abierta para futuros estudios comparativos.
 
-**Hallazgos relacionados**: H017, H018 (nuevo — SPEC-009).
+**Hallazgos relacionados**: H017, H023 (SPEC-009).
 
-**Fase objetivo**: SPEC-009 (en ejecución).
+**Fase objetivo**: SPEC-009 (implementada y validada H8; cierre formal pendiente de revisión final).
 
 ---
 

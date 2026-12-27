@@ -220,6 +220,8 @@ de secuencia. Se preserva al alternar simple/split (CA9, CA10).
 | H7 | Validación: EXP-001 sin deliveries, EXP-002 con datos viales | ✅ |
 | H8 | Evidencia: capturas con marcadores, flechas, panel de secuencia | ✅ |
 
+**Nota H8 (2026-12-27)**: H0–H7 implementados y validados (CA1–CA9, CA11 y CA12 acreditados; CA10 corregido y revalidado). Evidencia en `h8-validation.md` y `assets/captures/01–05`. T026 (duración estimada) y T032 (distancia del tramo) quedan parciales porque esos campos no forman parte de CA4/CA5 ni del contrato final (ver `tasks.md`).
+
 ---
 
 ## Estrategia de implementación
@@ -242,7 +244,7 @@ de secuencia. Se preserva al alternar simple/split (CA9, CA10).
 2. `npm run lint` — Sin errores de lint ✅
 3. `php artisan test` — Backend sin errores ✅
 
-### Funcional (ejecutar en EXP-002, evaluación 19)
+### Funcional (evaluaciones actuales seleccionadas por características: vial 13 / geodésica 5; ver `h8-validation.md`)
 4. Cada entrega muestra marcador numerado con color de ruta ✅
 5. Flechas direccionales visibles a lo largo de las polilíneas ✅
 6. Icono 🟢 bodega y 🔴 última entrega distintos ✅
@@ -266,11 +268,11 @@ de secuencia. Se preserva al alternar simple/split (CA9, CA10).
 
 | Risgo | Impacto | Mitigación |
 |--------|---------|------------|
-| Flechas degradan rendimiento con 300+ entregas | Alto | Renderizar flechas solo a zoom ≥ 11; usar `L.divIcon` ligero |
+| Flechas degradan rendimiento con 300+ entregas | Alto | Espaciar flechas según zoom (`getArrowIntervalByZoom`) y filtrar por viewport; usar `L.divIcon` ligero |
 | Marcadores se solapan en zonas densas | Medio | Clusterización básica con `leaflet.markercluster` (si disponible) o offset manual |
 | Backend `deliveries` no disponible (EXP-001) | Bajo | Fallback: mostrar solo ID numérico en popup (RF8) |
 | Flechas se superponen con polilíneas viales complejas | Medio | Ajustar frecuencia de flechas (cada ~200px de pantalla) |
-| Estado `selectedRoute` se pierde al alternar modo | Medio | CA10: mantener en page.tsx, preservar al cambiar viewMode |
+| Estado `selectedRoute` se pierde al alternar modo | Medio | CA9: mantener en page.tsx, preservar al cambiar viewMode |
 | Inconsistencia de números between geodésico/vial | Bajo | Derivar secuencia de route_legs mismo para ambos modos |
 
 ---
@@ -278,32 +280,32 @@ de secuencia. Se preserva al alternar simple/split (CA9, CA10).
 ## Entregables
 
 ### Componentes frontend
-- `frontend/src/components/StopMarkers.tsx` — Marcadores numerados por ruta
-- `frontend/src/components/DirectionArrows.tsx` — Flechas direccionales sobre polyline
-- `frontend/src/components/StartEndIcons.tsx` — Iconos de bodega y última entrega
+- `frontend/src/components/MapView.tsx` — StopMarkers, StartEndIcons y DeliveryPopup integrados; flechas y polilíneas
+- `frontend/src/components/DirectionArrows.tsx` — Flechas direccionales sobre polilínea
 - `frontend/src/components/RouteSequencePanel.tsx` — Panel lateral de secuencia
-- `frontend/src/components/DeliveryPopup.tsx` — Popup de detalle de entrega
-- `frontend/src/components/MapView.tsx` — Modificado (integra nuevos componentes)
-- `frontend/src/components/SplitMapView.tsx` — Modificado (marcadores en ambos mapas)
-- `frontend/src/app/evaluations/[id]/page.tsx` — Modificado (estado `selectedRoute`, derivación de datos)
+- `frontend/src/components/SplitMapView.tsx` — Dos MapView sincronizados
+- `frontend/src/app/evaluations/[id]/page.tsx` — Estado `selectedRoute`/`isolatedRoute` y derivación de datos
+- `frontend/src/lib/routeSequence.ts` — Derivación de secuencia y paradas
+- `frontend/src/lib/mapMarkers.ts` — Iconos y generación de flechas
 
 ### Backend (mínimo)
-- `backend/app/Http/Resources/EvaluationResource.php` — Agregar campo `deliveries`
-- `backend/app/Services/MeasurementService.php` — Incluir detalles de paquetes en `route_legs`
-  (opcional, puede hacerse en API sin alterar DB)
+- `backend/app/Http/Resources/EvaluationResource.php` — Campo `deliveries` (`resolveDeliveries`)
 
 ### Evidencia
-- `specs/009-route-sequence-interpretation/assets/captures/` — Capturas con marcadores, flechas, panel
-- `research/research/decisiones.md` — D019 (desviación de D018)
+- `specs/009-route-sequence-interpretation/assets/captures/` — Capturas H8 01–05
+- `specs/009-route-sequence-interpretation/h8-validation.md` — Validación CA1–CA12 y entorno
+- `research/decisiones.md` — D019 (desviación de D018)
+- `research/hallazgos.md` — H023 (resuelve H017; H018 pertenece a SPEC-010)
 
 ---
 
 ## Referencias
 
-- H017: `research/hallazgos.md`
+- H017, H023: `research/hallazgos.md`
 - D018: `research/decisiones.md`
 - PI-018: `research/preguntas-investigacion.md`
 - BUG-004: `research/bugs.md`
+- Validación H8: `specs/009-route-sequence-interpretation/h8-validation.md`
 - SPEC-007 contracts: `specs/007-road-network-visualization/contracts/`
 - SPEC-008 contracts: `specs/008-visual-analytics-comparacion/contracts/`
 - `backend/app/Services/MeasurementService.php:168` — `buildRouteLegs()`
