@@ -19,15 +19,15 @@ php artisan test                     # suite verde (12 tests / 177 assertions)
 ### 2. Determinismo del secuenciador (CA-4)
 
 ```bash
-# ejecutar un método dos veces y comparar salidas byte-idénticas
-php artisan experimental:sequence --method=2-opt --seed=103 --twice
+# ejecuta la corrida completa dos veces en memoria y compara tours, M-1..M-10 y diagnóstico
+php artisan experimental:sequence --verify-determinism
 ```
 
 ### 3. Invariante de costo
 
 ```bash
-# 2-opt/Or-opt nunca empeoran M-9 sobre BL-S en una instancia
-php artisan experimental:sequence --method=2-opt --seed=103 --invariant-check
+# 2-opt/Or-opt nunca empeoran M-9 sobre BL-S (10 asignaciones congeladas)
+php artisan test --filter=TourSequencerTest
 ```
 
 ## Validación funcional
@@ -35,11 +35,10 @@ php artisan experimental:sequence --method=2-opt --seed=103 --invariant-check
 ### 4. Corrida end-to-end (asignación B3 → 2-opt → reporte)
 
 ```bash
-php artisan experimental:sequence --method=2-opt --instances=compare
-php artisan experimental:report --mode=vial --sequencer=2-opt
+php artisan experimental:sequence --mode=vial --show
 ```
 
-- El reporte compara cada método contra BL-S (anclas).
+- El reporte compara cada método contra BL-S (anclas) y aplica el criterio v2 congelado.
 - Inspección visual de la secuencia optimizada en la visualización SPEC-009 (marcadores numerados).
 
 ## Validación estadística
@@ -47,11 +46,11 @@ php artisan experimental:report --mode=vial --sequencer=2-opt
 ### 5. Criterio de selección pre-registrado (CA-5)
 
 ```bash
-php artisan experimental:report --mode=vial
+php artisan experimental:sequence --mode=vial --show
 ```
 
-- Mejora media sobre BL-S ≥ umbral práctico en M-9 y/o M-7.
-- Consistencia ≥70% de instancias.
+- Mejora media sobre BL-S ≥ umbral práctico en M-9 y/o M-7 (y su consistencia ≥70%).
+- Guard M-8: media ≥ BL-S.
 - Veredicto mecánico por método (sin re-ajuste post-hoc).
 
 ## Validación de compatibilidad

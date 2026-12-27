@@ -19,7 +19,7 @@ class ComparisonReportResource extends JsonResource
     {
         $data = $this->resource;
 
-        return [
+        $result = [
             'filename' => $this->filename,
             'schema' => $data['schema'] ?? null,
             'generated_at' => $data['generated_at'] ?? null,
@@ -30,18 +30,41 @@ class ComparisonReportResource extends JsonResource
             'selection_verdict' => $this->formatVerdict($data['selection_verdict'] ?? []),
             'raw_url' => url("/api/experimental/reports/{$this->filename}/raw"),
         ];
+
+        // Extensión compatible SPEC-011 (T029/D028): solo se añaden si existen.
+        foreach ([
+            'experiment',
+            'benchmark',
+            'conditions',
+            'sequencer_metadata',
+            'search_diagnostics',
+            'selection_summary',
+            'traceability',
+            'knowledge_debt',
+            'run_summary',
+        ] as $key) {
+            if (array_key_exists($key, $data)) {
+                $result[$key] = $data[$key];
+            }
+        }
+
+        return $result;
     }
 
     private function formatStrategies(array $strategies): array
     {
         $formatted = [];
         foreach ($strategies as $name => $strategy) {
-            $formatted[$name] = [
+            $entry = [
                 'family' => $strategy['family'] ?? 'unknown',
                 'n_instances' => $strategy['n_instances'] ?? 0,
                 'aggregates' => $strategy['aggregates'] ?? [],
                 'by_instance' => $strategy['by_instance'] ?? [],
             ];
+            if (array_key_exists('role', $strategy)) {
+                $entry['role'] = $strategy['role'];
+            }
+            $formatted[$name] = $entry;
         }
         return $formatted;
     }
@@ -50,7 +73,7 @@ class ComparisonReportResource extends JsonResource
     {
         $formatted = [];
         foreach ($verdict as $name => $v) {
-            $formatted[$name] = [
+            $entry = [
                 'baseline' => $v['baseline'] ?? false,
                 'improved_operational_metrics' => $v['improved_operational_metrics'] ?? 0,
                 'required_operational_metrics' => $v['required_operational_metrics'] ?? 0,
@@ -59,6 +82,18 @@ class ComparisonReportResource extends JsonResource
                 'consistent_across_instances' => $v['consistent_across_instances'] ?? false,
                 'passes' => $v['passes'] ?? false,
             ];
+            foreach ([
+                'qualifying_metrics',
+                'qualification_count',
+                'required_qualifying_metrics',
+                'metric_evaluation',
+                'guard',
+            ] as $extra) {
+                if (array_key_exists($extra, $v)) {
+                    $entry[$extra] = $v[$extra];
+                }
+            }
+            $formatted[$name] = $entry;
         }
         return $formatted;
     }
